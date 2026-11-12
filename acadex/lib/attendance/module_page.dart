@@ -34,82 +34,109 @@ class _ModulePageState extends State<ModulePage> {
               content: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
-                children: [
-                  ListTile(
-                    title: Text(
-                      selectedDate == null
-                          ? "Select Date"
-                          : selectedDate.toString().split(" ")[0],
+                  children: [
+                    ListTile(
+                      title: Text(
+                        selectedDate == null
+                            ? "Select Date"
+                            : selectedDate.toString().split(" ")[0],
+                        style: const TextStyle(
+                          color: AcadexApp.midnightNavy,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      trailing: const Icon(
+                        Icons.calendar_today,
+                        color: AcadexApp.midnightNavy,
+                      ),
+                      onTap: () async {
+                        final date = await showDatePicker(
+                          context: context,
+                          firstDate: DateTime(2020),
+                          lastDate: DateTime(2035),
+                          initialDate: DateTime.now(),
+                        );
+
+                        if (date != null) {
+                          setDialogState(() {
+                            selectedDate = date;
+                          });
+                        }
+                      },
                     ),
-                    trailing: const Icon(Icons.calendar_today),
-                    onTap: () async {
-                      final date = await showDatePicker(
-                        context: context,
-                        firstDate: DateTime(2020),
-                        lastDate: DateTime(2035),
-                        initialDate: DateTime.now(),
-                      );
 
-                      if (date != null) {
-                        setDialogState(() {
-                          selectedDate = date;
-                        });
-                      }
-                    },
-                  ),
+                    ListTile(
+                      title: Text(
+                        startTime == null
+                            ? "Start Time"
+                            : startTime!.format(context),
+                        style: const TextStyle(
+                          color: AcadexApp.midnightNavy,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      trailing: const Icon(
+                        Icons.access_time,
+                        color: AcadexApp.midnightNavy,
+                      ),
+                      onTap: () async {
+                        final time = await showAcadexTimePicker(
+                          context: context,
+                          initialTime: startTime ?? TimeOfDay.now(),
+                        );
 
-                  ListTile(
-                    title: Text(
-                      startTime == null
-                          ? "Start Time"
-                          : startTime!.format(context),
+                        if (time != null) {
+                          setDialogState(() {
+                            startTime = time;
+                          });
+                        }
+                      },
                     ),
-                    trailing: const Icon(Icons.access_time),
-                    onTap: () async {
-                      final time = await showAcadexTimePicker(
-                        context: context,
-                        initialTime: startTime ?? TimeOfDay.now(),
-                      );
 
-                      if (time != null) {
-                        setDialogState(() {
-                          startTime = time;
-                        });
-                      }
-                    },
-                  ),
+                    ListTile(
+                      title: Text(
+                        endTime == null ? "End Time" : endTime!.format(context),
+                        style: const TextStyle(
+                          color: AcadexApp.midnightNavy,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      trailing: const Icon(
+                        Icons.access_time,
+                        color: AcadexApp.midnightNavy,
+                      ),
+                      onTap: () async {
+                        final time = await showAcadexTimePicker(
+                          context: context,
+                          initialTime: endTime ?? TimeOfDay.now(),
+                        );
 
-                  ListTile(
-                    title: Text(
-                      endTime == null ? "End Time" : endTime!.format(context),
+                        if (time != null) {
+                          setDialogState(() {
+                            endTime = time;
+                          });
+                        }
+                      },
                     ),
-                    trailing: const Icon(Icons.access_time),
-                    onTap: () async {
-                      final time = await showAcadexTimePicker(
-                        context: context,
-                        initialTime: endTime ?? TimeOfDay.now(),
-                      );
 
-                      if (time != null) {
+                    SwitchListTile(
+                      title: const Text(
+                        "Attended",
+                        style: TextStyle(
+                          color: AcadexApp.midnightNavy,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      value: attended,
+                      onChanged: (value) {
                         setDialogState(() {
-                          endTime = time;
+                          attended = value;
                         });
-                      }
-                    },
-                  ),
-
-                  SwitchListTile(
-                    title: const Text("Attended"),
-                    value: attended,
-                    onChanged: (value) {
-                      setDialogState(() {
-                        attended = value;
-                      });
-                    },
-                  ),
-                ],
+                      },
+                    ),
+                  ],
+                ),
               ),
-            ),
 
               actions: [
                 TextButton(
@@ -212,8 +239,8 @@ class _ModulePageState extends State<ModulePage> {
                         AcadexIconChip(
                           icon: Icons.event_available_rounded,
                           backgroundColor: attendance >= 75
-                              ? AcadexApp.success
-                              : AcadexApp.warning,
+                              ? AcadexApp.successColor
+                              : AcadexApp.errorColor,
                           size: 56,
                           borderRadius: BorderRadius.circular(18),
                         ),
@@ -226,19 +253,39 @@ class _ModulePageState extends State<ModulePage> {
                             children: [
                               Text(
                                 "${attendance.toStringAsFixed(2)}%",
-                                style: Theme.of(
-                                  context,
-                                ).textTheme.headlineLarge,
+                                style: const TextStyle(
+                                  color: AcadexApp.midnightNavy,
+                                  fontSize: 32,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: -0.9,
+                                ),
                               ),
                               const SizedBox(height: 8),
                               Text(
                                 "Present Hours : ${presentHours.toStringAsFixed(1)}",
+                                style: const TextStyle(
+                                  color: AcadexApp.cardSecondaryTextColor,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
+                              const SizedBox(height: 2),
                               Text(
                                 "Absent Hours : ${absentHours.toStringAsFixed(1)}",
+                                style: const TextStyle(
+                                  color: AcadexApp.cardSecondaryTextColor,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
+                              const SizedBox(height: 2),
                               Text(
                                 "Total Hours : ${totalHours.toStringAsFixed(1)}",
+                                style: const TextStyle(
+                                  color: AcadexApp.cardSecondaryTextColor,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                             ],
                           ),
@@ -271,19 +318,30 @@ class _ModulePageState extends State<ModulePage> {
                                     ? Icons.check_rounded
                                     : Icons.close_rounded,
                                 backgroundColor: lecture.attended
-                                    ? AcadexApp.success
-                                    : AcadexApp.warning,
+                                    ? AcadexApp.successColor
+                                    : AcadexApp.errorColor,
                                 size: 42,
                                 borderRadius: BorderRadius.circular(14),
                               ),
                               title: Text(
                                 lecture.date.toString().split(" ")[0],
+                                style: const TextStyle(
+                                  color: AcadexApp.midnightNavy,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 15,
+                                ),
                               ),
                               subtitle: Text(
                                 "${lecture.startTime.hour.toString().padLeft(2, '0')}:${lecture.startTime.minute.toString().padLeft(2, '0')} - "
                                 "${lecture.endTime.hour.toString().padLeft(2, '0')}:${lecture.endTime.minute.toString().padLeft(2, '0')}",
+                                style: const TextStyle(
+                                  color: AcadexApp.cardSecondaryTextColor,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w500,
+                                ),
                               ),
                               trailing: PopupMenuButton(
+                                iconColor: AcadexApp.midnightNavy,
                                 itemBuilder: (context) => [
                                   const PopupMenuItem(
                                     value: "edit",

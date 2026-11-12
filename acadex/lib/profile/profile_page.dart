@@ -73,11 +73,21 @@ class _ProfilePageState extends State<ProfilePage> {
                         Text(
                           'Welcome to Acadex 🎓',
                           textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.headlineMedium,
+                          style: const TextStyle(
+                            color: AcadexApp.midnightNavy,
+                            fontSize: 26,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.5,
+                          ),
                         ),
                         const SizedBox(height: 28),
                         TextField(
                           controller: nameController,
+                          style: const TextStyle(
+                            color: AcadexApp.midnightNavy,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
                           decoration: const InputDecoration(
                             labelText: 'Your name',
                           ),
@@ -87,7 +97,14 @@ class _ProfilePageState extends State<ProfilePage> {
                           width: double.infinity,
                           child: ElevatedButton(
                             onPressed: saveProfile,
-                            child: const Text('Continue'),
+                            child: const Text(
+                              'Continue',
+                              style: TextStyle(
+                                color: AcadexApp.midnightNavy,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 16,
+                              ),
+                            ),
                           ),
                         ),
                       ],

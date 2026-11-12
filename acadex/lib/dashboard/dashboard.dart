@@ -43,10 +43,10 @@ class _DashboardPageState extends State<DashboardPage> {
       body: pages[_selectedIndex],
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          color: const Color(0xFF071422).withValues(alpha: 0.85),
+          color: AcadexApp.midnightNavy,
           border: Border(
             top: BorderSide(
-              color: Colors.white.withValues(alpha: 0.12),
+              color: AcadexApp.powderBlue.withValues(alpha: 0.22),
               width: 1,
             ),
           ),
@@ -74,23 +74,26 @@ class _DashboardPageState extends State<DashboardPage> {
               labelTextStyle: WidgetStateProperty.resolveWith((states) {
                 if (states.contains(WidgetState.selected)) {
                   return const TextStyle(
-                    color: Colors.white,
+                    color: AcadexApp.sunflowerYellow,
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                   );
                 }
                 return const TextStyle(
-                  color: Color(0xFF8A99A8),
+                  color: AcadexApp.powderBlue,
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
                 );
               }),
               iconTheme: WidgetStateProperty.resolveWith((states) {
                 if (states.contains(WidgetState.selected)) {
-                  return const IconThemeData(color: Colors.white, size: 22);
+                  return const IconThemeData(
+                    color: AcadexApp.sunflowerYellow,
+                    size: 22,
+                  );
                 }
                 return const IconThemeData(
-                  color: Color(0xFF8A99A8),
+                  color: AcadexApp.powderBlue,
                   size: 22,
                 );
               }),
@@ -158,21 +161,24 @@ class _DashboardPageState extends State<DashboardPage> {
                 valueListenable: Hive.box<GpaModule>('gpaModules').listenable(),
                 builder: (context, gpaBox, _) {
                   return ValueListenableBuilder(
-                    valueListenable:
-                        Hive.box<AttendanceModule>('attendance').listenable(),
+                    valueListenable: Hive.box<AttendanceModule>(
+                      'attendance',
+                    ).listenable(),
                     builder: (context, attendanceBox, _) {
                       return ValueListenableBuilder(
-                        valueListenable:
-                            Hive.box<Lecture>('lectures').listenable(),
+                        valueListenable: Hive.box<Lecture>(
+                          'lectures',
+                        ).listenable(),
                         builder: (context, lectureBox, _) {
                           return ValueListenableBuilder(
-                            valueListenable:
-                                Hive.box<Assignment>('assignments')
-                                    .listenable(),
+                            valueListenable: Hive.box<Assignment>(
+                              'assignments',
+                            ).listenable(),
                             builder: (context, assignmentBox, _) {
                               return ValueListenableBuilder(
-                                valueListenable:
-                                    Hive.box<Exam>('exams').listenable(),
+                                valueListenable: Hive.box<Exam>(
+                                  'exams',
+                                ).listenable(),
                                 builder: (context, examBox, _) {
                                   return _buildHomeContent(
                                     context: context,
@@ -254,8 +260,8 @@ class _DashboardPageState extends State<DashboardPage> {
     final greeting = hour < 12
         ? 'Good Morning,'
         : hour < 17
-            ? 'Good Afternoon,'
-            : 'Good Evening,';
+        ? 'Good Afternoon,'
+        : 'Good Evening,';
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
@@ -271,7 +277,7 @@ class _DashboardPageState extends State<DashboardPage> {
                 Text(
                   greeting,
                   style: const TextStyle(
-                    color: Color(0xFF8A99A8),
+                    color: AcadexApp.powderBlue,
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
                   ),
@@ -304,10 +310,10 @@ class _DashboardPageState extends State<DashboardPage> {
           child: Container(
             padding: const EdgeInsets.all(22),
             decoration: BoxDecoration(
-              color: const Color(0xFF0D3349),
+              color: AcadexApp.powderBlue,
               borderRadius: BorderRadius.circular(22),
               border: Border.all(
-                color: AcadexApp.primaryAccent.withValues(alpha: 0.25),
+                color: AcadexApp.cardBorderColor,
                 width: 1,
               ),
             ),
@@ -320,7 +326,7 @@ class _DashboardPageState extends State<DashboardPage> {
                     const Text(
                       'Overall GPA',
                       style: TextStyle(
-                        color: Color(0xFF8EC4D6),
+                        color: AcadexApp.midnightNavy,
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                       ),
@@ -329,7 +335,7 @@ class _DashboardPageState extends State<DashboardPage> {
                     Text(
                       currentGpa.toStringAsFixed(2),
                       style: const TextStyle(
-                        color: Colors.white,
+                        color: AcadexApp.midnightNavy,
                         fontSize: 34,
                         fontWeight: FontWeight.w800,
                         letterSpacing: -0.5,
@@ -341,12 +347,12 @@ class _DashboardPageState extends State<DashboardPage> {
                   width: 54,
                   height: 54,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.10),
+                    color: AcadexApp.midnightNavy.withValues(alpha: 0.08),
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
                     Icons.school_rounded,
-                    color: Colors.white,
+                    color: AcadexApp.midnightNavy,
                     size: 26,
                   ),
                 ),
@@ -367,10 +373,10 @@ class _DashboardPageState extends State<DashboardPage> {
                 child: Container(
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0F2636),
+                    color: AcadexApp.powderBlue,
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: const Color(0xFF1B3B52),
+                      color: AcadexApp.midnightNavy.withValues(alpha: 0.18),
                       width: 1,
                     ),
                   ),
@@ -381,13 +387,12 @@ class _DashboardPageState extends State<DashboardPage> {
                         width: 38,
                         height: 38,
                         decoration: BoxDecoration(
-                          color: AcadexApp.primaryAccent
-                              .withValues(alpha: 0.12),
+                          color: AcadexApp.midnightNavy.withValues(alpha: 0.08),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: const Icon(
                           Icons.how_to_reg_rounded,
-                          color: AcadexApp.primaryAccent,
+                          color: AcadexApp.midnightNavy,
                           size: 20,
                         ),
                       ),
@@ -395,7 +400,7 @@ class _DashboardPageState extends State<DashboardPage> {
                       Text(
                         '$attendancePercent%',
                         style: const TextStyle(
-                          color: Colors.white,
+                          color: AcadexApp.midnightNavy,
                           fontSize: 22,
                           fontWeight: FontWeight.w800,
                         ),
@@ -404,9 +409,9 @@ class _DashboardPageState extends State<DashboardPage> {
                       const Text(
                         'Attendance',
                         style: TextStyle(
-                          color: Color(0xFF8A99A8),
+                          color: AcadexApp.cardSecondaryTextColor,
                           fontSize: 13,
-                          fontWeight: FontWeight.w500,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],
@@ -419,18 +424,16 @@ class _DashboardPageState extends State<DashboardPage> {
               child: InkWell(
                 onTap: () => Navigator.push(
                   context,
-                  MaterialPageRoute(
-                    builder: (_) => const AssignmentPage(),
-                  ),
+                  MaterialPageRoute(builder: (_) => const AssignmentPage()),
                 ),
                 borderRadius: BorderRadius.circular(20),
                 child: Container(
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0F2636),
+                    color: AcadexApp.powderBlue,
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: const Color(0xFF1B3B52),
+                      color: AcadexApp.midnightNavy.withValues(alpha: 0.18),
                       width: 1,
                     ),
                   ),
@@ -441,13 +444,12 @@ class _DashboardPageState extends State<DashboardPage> {
                         width: 38,
                         height: 38,
                         decoration: BoxDecoration(
-                          color: AcadexApp.primaryAccent
-                              .withValues(alpha: 0.12),
+                          color: AcadexApp.midnightNavy.withValues(alpha: 0.08),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: const Icon(
                           Icons.assignment_rounded,
-                          color: AcadexApp.primaryAccent,
+                          color: AcadexApp.midnightNavy,
                           size: 20,
                         ),
                       ),
@@ -455,7 +457,7 @@ class _DashboardPageState extends State<DashboardPage> {
                       Text(
                         '$taskCount',
                         style: const TextStyle(
-                          color: Colors.white,
+                          color: AcadexApp.midnightNavy,
                           fontSize: 22,
                           fontWeight: FontWeight.w800,
                         ),
@@ -464,9 +466,9 @@ class _DashboardPageState extends State<DashboardPage> {
                       const Text(
                         'Tasks',
                         style: TextStyle(
-                          color: Color(0xFF8A99A8),
+                          color: AcadexApp.cardSecondaryTextColor,
                           fontSize: 13,
-                          fontWeight: FontWeight.w500,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],
@@ -495,9 +497,12 @@ class _DashboardPageState extends State<DashboardPage> {
         Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: const Color(0xFF0F2636),
+            color: AcadexApp.powderBlue,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFF1B3B52), width: 1),
+            border: Border.all(
+              color: AcadexApp.midnightNavy.withValues(alpha: 0.18),
+              width: 1,
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -514,12 +519,12 @@ class _DashboardPageState extends State<DashboardPage> {
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
-                        color: AcadexApp.primaryAccent.withValues(alpha: 0.12),
+                        color: AcadexApp.midnightNavy.withValues(alpha: 0.08),
                         borderRadius: BorderRadius.circular(14),
                       ),
                       child: const Icon(
                         Icons.assignment_rounded,
-                        color: AcadexApp.primaryAccent,
+                        color: AcadexApp.midnightNavy,
                         size: 22,
                       ),
                     ),
@@ -534,7 +539,7 @@ class _DashboardPageState extends State<DashboardPage> {
                               const Text(
                                 'ASSIGNMENTS',
                                 style: TextStyle(
-                                  color: AcadexApp.primaryAccent,
+                                  color: AcadexApp.cardSecondaryTextColor,
                                   fontSize: 11,
                                   fontWeight: FontWeight.w800,
                                   letterSpacing: 0.5,
@@ -543,7 +548,7 @@ class _DashboardPageState extends State<DashboardPage> {
                               Text(
                                 '${pendingAssignments.length} pending',
                                 style: const TextStyle(
-                                  color: Color(0xFF8A99A8),
+                                  color: AcadexApp.midnightNavy,
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -556,7 +561,7 @@ class _DashboardPageState extends State<DashboardPage> {
                                 ? pendingAssignments.first.title
                                 : 'No pending assignments',
                             style: const TextStyle(
-                              color: Colors.white,
+                              color: AcadexApp.midnightNavy,
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
                             ),
@@ -565,11 +570,11 @@ class _DashboardPageState extends State<DashboardPage> {
                           Text(
                             pendingAssignments.isNotEmpty
                                 ? (pendingAssignments.first.module.isNotEmpty
-                                    ? pendingAssignments.first.module
-                                    : 'Tap to view assignments')
+                                      ? pendingAssignments.first.module
+                                      : 'Tap to view assignments')
                                 : "You're all caught up!",
                             style: const TextStyle(
-                              color: Color(0xFF8A99A8),
+                              color: AcadexApp.cardSecondaryTextColor,
                               fontSize: 13,
                             ),
                           ),
@@ -580,10 +585,10 @@ class _DashboardPageState extends State<DashboardPage> {
                 ),
               ),
 
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 14),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 14),
                 child: Divider(
-                  color: Color(0xFF1B3B52),
+                  color: AcadexApp.midnightNavy.withValues(alpha: 0.18),
                   height: 1,
                   thickness: 1,
                 ),
@@ -601,12 +606,12 @@ class _DashboardPageState extends State<DashboardPage> {
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
-                        color: AcadexApp.warning.withValues(alpha: 0.12),
+                        color: AcadexApp.midnightNavy.withValues(alpha: 0.08),
                         borderRadius: BorderRadius.circular(14),
                       ),
                       child: const Icon(
                         Icons.menu_book_rounded,
-                        color: AcadexApp.warning,
+                        color: AcadexApp.midnightNavy,
                         size: 22,
                       ),
                     ),
@@ -621,7 +626,7 @@ class _DashboardPageState extends State<DashboardPage> {
                               const Text(
                                 'EXAMS',
                                 style: TextStyle(
-                                  color: AcadexApp.warning,
+                                  color: AcadexApp.cardSecondaryTextColor,
                                   fontSize: 11,
                                   fontWeight: FontWeight.w800,
                                   letterSpacing: 0.5,
@@ -630,7 +635,7 @@ class _DashboardPageState extends State<DashboardPage> {
                               Text(
                                 '${pendingExams.length} upcoming',
                                 style: const TextStyle(
-                                  color: Color(0xFF8A99A8),
+                                  color: AcadexApp.midnightNavy,
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -643,7 +648,7 @@ class _DashboardPageState extends State<DashboardPage> {
                                 ? pendingExams.first.module
                                 : 'No upcoming exams',
                             style: const TextStyle(
-                              color: Colors.white,
+                              color: AcadexApp.midnightNavy,
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
                             ),
@@ -652,11 +657,11 @@ class _DashboardPageState extends State<DashboardPage> {
                           Text(
                             pendingExams.isNotEmpty
                                 ? (pendingExams.first.date != null
-                                    ? 'Date: ${pendingExams.first.date!.toString().split(" ")[0]}'
-                                    : 'Date not set')
+                                      ? 'Date: ${pendingExams.first.date!.toString().split(" ")[0]}'
+                                      : 'Date not set')
                                 : "No exams scheduled",
                             style: const TextStyle(
-                              color: Color(0xFF8A99A8),
+                              color: AcadexApp.cardSecondaryTextColor,
                               fontSize: 13,
                             ),
                           ),
@@ -724,9 +729,7 @@ class _DashboardPageState extends State<DashboardPage> {
                 label: 'Assignments',
                 onTap: () => Navigator.push(
                   context,
-                  MaterialPageRoute(
-                    builder: (_) => const AssignmentPage(),
-                  ),
+                  MaterialPageRoute(builder: (_) => const AssignmentPage()),
                 ),
               ),
             ),
@@ -743,16 +746,12 @@ class _DashboardPageState extends State<DashboardPage> {
                 label: 'Exams',
                 onTap: () => Navigator.push(
                   context,
-                  MaterialPageRoute(
-                    builder: (_) => const ExamPage(),
-                  ),
+                  MaterialPageRoute(builder: (_) => const ExamPage()),
                 ),
               ),
             ),
             const SizedBox(width: 14),
-            const Expanded(
-              child: SizedBox.shrink(),
-            ),
+            const Expanded(child: SizedBox.shrink()),
           ],
         ),
       ],
@@ -770,9 +769,12 @@ class _DashboardPageState extends State<DashboardPage> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
         decoration: BoxDecoration(
-          color: const Color(0xFF0F2636),
+          color: AcadexApp.powderBlue,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: const Color(0xFF1B3B52), width: 1),
+          border: Border.all(
+            color: AcadexApp.midnightNavy.withValues(alpha: 0.18),
+            width: 1,
+          ),
         ),
         child: Row(
           children: [
@@ -780,21 +782,17 @@ class _DashboardPageState extends State<DashboardPage> {
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: AcadexApp.primaryAccent.withValues(alpha: 0.12),
+                color: AcadexApp.midnightNavy.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Icon(
-                icon,
-                color: AcadexApp.primaryAccent,
-                size: 18,
-              ),
+              child: Icon(icon, color: AcadexApp.midnightNavy, size: 18),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
                 label,
                 style: const TextStyle(
-                  color: Colors.white,
+                  color: AcadexApp.midnightNavy,
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                 ),
@@ -828,8 +826,9 @@ class _DashboardPageState extends State<DashboardPage> {
           const Text(
             'Manage your academic work',
             style: TextStyle(
-              color: Color(0xFF8A99A8),
+              color: AcadexApp.secondaryTextColor,
               fontSize: 14,
+              fontWeight: FontWeight.w500,
             ),
           ),
           const SizedBox(height: 24),
@@ -880,9 +879,12 @@ class _DashboardPageState extends State<DashboardPage> {
       child: Container(
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          color: const Color(0xFF0F2636),
+          color: AcadexApp.powderBlue,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: const Color(0xFF1B3B52), width: 1),
+          border: Border.all(
+            color: AcadexApp.midnightNavy.withValues(alpha: 0.18),
+            width: 1,
+          ),
         ),
         child: Row(
           children: [
@@ -890,14 +892,10 @@ class _DashboardPageState extends State<DashboardPage> {
               width: 48,
               height: 48,
               decoration: BoxDecoration(
-                color: AcadexApp.primaryAccent.withValues(alpha: 0.12),
+                color: AcadexApp.midnightNavy.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: Icon(
-                icon,
-                color: AcadexApp.primaryAccent,
-                size: 24,
-              ),
+              child: Icon(icon, color: AcadexApp.midnightNavy, size: 24),
             ),
             const SizedBox(width: 16),
             Expanded(
@@ -907,7 +905,7 @@ class _DashboardPageState extends State<DashboardPage> {
                   Text(
                     title,
                     style: const TextStyle(
-                      color: Colors.white,
+                      color: AcadexApp.midnightNavy,
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
                     ),
@@ -916,7 +914,7 @@ class _DashboardPageState extends State<DashboardPage> {
                   Text(
                     subtitle,
                     style: const TextStyle(
-                      color: Color(0xFF8A99A8),
+                      color: AcadexApp.cardSecondaryTextColor,
                       fontSize: 13,
                     ),
                   ),
@@ -925,7 +923,7 @@ class _DashboardPageState extends State<DashboardPage> {
             ),
             const Icon(
               Icons.chevron_right_rounded,
-              color: Color(0xFF8A99A8),
+              color: AcadexApp.midnightNavy,
               size: 22,
             ),
           ],
@@ -937,7 +935,7 @@ class _DashboardPageState extends State<DashboardPage> {
   void _showProfileMenu(BuildContext context) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF0F2636),
+      backgroundColor: AcadexApp.powderBlue,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -949,10 +947,16 @@ class _DashboardPageState extends State<DashboardPage> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 ListTile(
-                  leading: const Icon(Icons.edit, color: Colors.white),
+                  leading: const Icon(
+                    Icons.edit,
+                    color: AcadexApp.midnightNavy,
+                  ),
                   title: const Text(
                     'Edit Profile',
-                    style: TextStyle(color: Colors.white),
+                    style: TextStyle(
+                      color: AcadexApp.midnightNavy,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   onTap: () {
                     Navigator.pop(sheetContext);
@@ -965,11 +969,14 @@ class _DashboardPageState extends State<DashboardPage> {
                 ListTile(
                   leading: const Icon(
                     Icons.delete_outline,
-                    color: Colors.redAccent,
+                    color: AcadexApp.errorColor,
                   ),
                   title: const Text(
                     'Delete All Data & Reset',
-                    style: TextStyle(color: Colors.redAccent),
+                    style: TextStyle(
+                      color: AcadexApp.errorColor,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   onTap: () async {
                     Navigator.pop(sheetContext);
@@ -991,6 +998,7 @@ class _DashboardPageState extends State<DashboardPage> {
         title: const Text('Delete Profile?'),
         content: const Text(
           'This will remove your profile and all saved Acadex data from the app.',
+          style: TextStyle(color: AcadexApp.cardSecondaryTextColor),
         ),
         actions: [
           TextButton(
@@ -998,6 +1006,10 @@ class _DashboardPageState extends State<DashboardPage> {
             child: const Text('Cancel'),
           ),
           ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AcadexApp.errorColor,
+              foregroundColor: Colors.white,
+            ),
             onPressed: () => Navigator.pop(dialogContext, true),
             child: const Text('Delete'),
           ),
@@ -1044,18 +1056,18 @@ class GestureMapAvatar extends StatelessWidget {
         width: 44,
         height: 44,
         decoration: BoxDecoration(
-          color: const Color(0xFF0D3349),
+          color: AcadexApp.powderBlue,
           shape: BoxShape.circle,
           border: Border.all(
-            color: AcadexApp.primaryAccent.withValues(alpha: 0.3),
-            width: 1,
+            color: AcadexApp.sunflowerYellow,
+            width: 1.5,
           ),
         ),
         alignment: Alignment.center,
         child: Text(
           firstLetter,
           style: const TextStyle(
-            color: Colors.white,
+            color: AcadexApp.midnightNavy,
             fontSize: 16,
             fontWeight: FontWeight.w700,
           ),

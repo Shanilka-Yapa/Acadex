@@ -105,6 +105,7 @@ class _AssignmentPageState extends State<AssignmentPage> {
                     children: [
                       TextField(
                         controller: titleController,
+                        style: const TextStyle(color: AcadexApp.midnightNavy),
                         decoration: const InputDecoration(
                           labelText: 'Assignment Name *',
                         ),
@@ -115,6 +116,13 @@ class _AssignmentPageState extends State<AssignmentPage> {
                       DropdownButtonFormField<TimetableModule?>(
                         initialValue: selectedModule,
                         isExpanded: true,
+                        style: const TextStyle(
+                          color: AcadexApp.midnightNavy,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        dropdownColor: AcadexApp.inputBackgroundColor,
+                        iconEnabledColor: AcadexApp.midnightNavy,
                         decoration: const InputDecoration(labelText: 'Module'),
                         items: [
                           ...timetableModules.map(
@@ -124,12 +132,18 @@ class _AssignmentPageState extends State<AssignmentPage> {
                                 '${module.code} - ${module.name}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: AcadexApp.midnightNavy,
+                                ),
                               ),
                             ),
                           ),
                           const DropdownMenuItem<TimetableModule?>(
                             value: null,
-                            child: Text('Other'),
+                            child: Text(
+                              'Other',
+                              style: TextStyle(color: AcadexApp.midnightNavy),
+                            ),
                           ),
                         ],
                         onChanged: (value) {
@@ -144,6 +158,7 @@ class _AssignmentPageState extends State<AssignmentPage> {
 
                         TextField(
                           controller: otherModuleController,
+                          style: const TextStyle(color: AcadexApp.midnightNavy),
                           decoration: const InputDecoration(
                             labelText: 'Other Module',
                             hintText: 'Enter module name',
@@ -155,9 +170,23 @@ class _AssignmentPageState extends State<AssignmentPage> {
 
                       ListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: const Text('Date'),
-                        subtitle: Text(formatDate(selectedDate)),
-                        trailing: const Icon(Icons.calendar_today),
+                        title: const Text(
+                          'Date',
+                          style: TextStyle(
+                            color: AcadexApp.midnightNavy,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        subtitle: Text(
+                          formatDate(selectedDate),
+                          style: const TextStyle(
+                            color: AcadexApp.cardSecondaryTextColor,
+                          ),
+                        ),
+                        trailing: const Icon(
+                          Icons.calendar_today,
+                          color: AcadexApp.midnightNavy,
+                        ),
                         onTap: () async {
                           final picked = await selectDate(
                             initialDate: selectedDate,
@@ -175,16 +204,35 @@ class _AssignmentPageState extends State<AssignmentPage> {
 
                       DropdownButtonFormField<String>(
                         initialValue: assignmentType,
+                        style: const TextStyle(
+                          color: AcadexApp.midnightNavy,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        dropdownColor: AcadexApp.inputBackgroundColor,
+                        iconEnabledColor: AcadexApp.midnightNavy,
                         decoration: const InputDecoration(labelText: 'Type'),
                         items: const [
                           DropdownMenuItem(
                             value: 'Take Home',
-                            child: Text('Take Home'),
+                            child: Text(
+                              'Take Home',
+                              style: TextStyle(color: AcadexApp.midnightNavy),
+                            ),
                           ),
-                          DropdownMenuItem(value: 'Quiz', child: Text('Quiz')),
+                          DropdownMenuItem(
+                            value: 'Quiz',
+                            child: Text(
+                              'Quiz',
+                              style: TextStyle(color: AcadexApp.midnightNavy),
+                            ),
+                          ),
                           DropdownMenuItem(
                             value: 'Essay Exam',
-                            child: Text('Essay Exam'),
+                            child: Text(
+                              'Essay Exam',
+                              style: TextStyle(color: AcadexApp.midnightNavy),
+                            ),
                           ),
                         ],
                         onChanged: (value) {
@@ -207,14 +255,31 @@ class _AssignmentPageState extends State<AssignmentPage> {
                       if (assignmentType == 'Take Home')
                         ListTile(
                           contentPadding: EdgeInsets.zero,
-                          title: const Text('Deadline'),
+                          title: const Text(
+                            'Deadline',
+                            style: TextStyle(
+                              color: AcadexApp.midnightNavy,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                           subtitle: deadline == null
-                              ? const Text('Select deadline')
+                              ? const Text(
+                                  'Select deadline',
+                                  style: TextStyle(
+                                    color: AcadexApp.cardMutedTextColor,
+                                  ),
+                                )
                               : Text(
                                   '${formatDate(deadline!)} '
                                   '${formatTime(deadline!)}',
+                                  style: const TextStyle(
+                                    color: AcadexApp.cardSecondaryTextColor,
+                                  ),
                                 ),
-                          trailing: const Icon(Icons.event),
+                          trailing: const Icon(
+                            Icons.event,
+                            color: AcadexApp.midnightNavy,
+                          ),
                           onTap: () async {
                             final pickedDate = await selectDate(
                               initialDate: deadline ?? selectedDate,
@@ -245,11 +310,30 @@ class _AssignmentPageState extends State<AssignmentPage> {
                       if (assignmentType != 'Take Home')
                         ListTile(
                           contentPadding: EdgeInsets.zero,
-                          title: const Text('Start Time'),
+                          title: const Text(
+                            'Start Time',
+                            style: TextStyle(
+                              color: AcadexApp.midnightNavy,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                           subtitle: startTime == null
-                              ? const Text('Select start time')
-                              : Text(formatTime(startTime!)),
-                          trailing: const Icon(Icons.access_time),
+                              ? const Text(
+                                  'Select start time',
+                                  style: TextStyle(
+                                    color: AcadexApp.cardMutedTextColor,
+                                  ),
+                                )
+                              : Text(
+                                  formatTime(startTime!),
+                                  style: const TextStyle(
+                                    color: AcadexApp.cardSecondaryTextColor,
+                                  ),
+                                ),
+                          trailing: const Icon(
+                            Icons.access_time,
+                            color: AcadexApp.midnightNavy,
+                          ),
                           onTap: () async {
                             final picked = await selectTime(
                               initialTime: startTime == null
@@ -275,17 +359,30 @@ class _AssignmentPageState extends State<AssignmentPage> {
 
                       DropdownButtonFormField<String>(
                         initialValue: bookType,
+                        style: const TextStyle(
+                          color: AcadexApp.midnightNavy,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        dropdownColor: AcadexApp.inputBackgroundColor,
+                        iconEnabledColor: AcadexApp.midnightNavy,
                         decoration: const InputDecoration(
                           labelText: 'Book Type',
                         ),
                         items: const [
                           DropdownMenuItem(
                             value: 'Open Book',
-                            child: Text('Open Book'),
+                            child: Text(
+                              'Open Book',
+                              style: TextStyle(color: AcadexApp.midnightNavy),
+                            ),
                           ),
                           DropdownMenuItem(
                             value: 'Closed Book',
-                            child: Text('Closed Book'),
+                            child: Text(
+                              'Closed Book',
+                              style: TextStyle(color: AcadexApp.midnightNavy),
+                            ),
                           ),
                         ],
                         onChanged: (value) {
@@ -301,6 +398,7 @@ class _AssignmentPageState extends State<AssignmentPage> {
 
                       TextField(
                         controller: locationController,
+                        style: const TextStyle(color: AcadexApp.midnightNavy),
                         decoration: const InputDecoration(
                           labelText: 'Location',
                         ),
@@ -311,6 +409,7 @@ class _AssignmentPageState extends State<AssignmentPage> {
                       TextField(
                         controller: descriptionController,
                         maxLines: 4,
+                        style: const TextStyle(color: AcadexApp.midnightNavy),
                         decoration: const InputDecoration(
                           labelText: 'Description / Parts to Cover',
                           alignLabelWithHint: true,
@@ -402,6 +501,7 @@ class _AssignmentPageState extends State<AssignmentPage> {
                     children: [
                       TextField(
                         controller: titleController,
+                        style: const TextStyle(color: AcadexApp.midnightNavy),
                         decoration: const InputDecoration(
                           labelText: 'Assignment Name *',
                         ),
@@ -411,6 +511,7 @@ class _AssignmentPageState extends State<AssignmentPage> {
 
                       TextField(
                         controller: moduleController,
+                        style: const TextStyle(color: AcadexApp.midnightNavy),
                         decoration: const InputDecoration(labelText: 'Module'),
                       ),
 
@@ -418,9 +519,23 @@ class _AssignmentPageState extends State<AssignmentPage> {
 
                       ListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: const Text('Date'),
-                        subtitle: Text(formatDate(selectedDate)),
-                        trailing: const Icon(Icons.calendar_today),
+                        title: const Text(
+                          'Date',
+                          style: TextStyle(
+                            color: AcadexApp.midnightNavy,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        subtitle: Text(
+                          formatDate(selectedDate),
+                          style: const TextStyle(
+                            color: AcadexApp.cardSecondaryTextColor,
+                          ),
+                        ),
+                        trailing: const Icon(
+                          Icons.calendar_today,
+                          color: AcadexApp.midnightNavy,
+                        ),
                         onTap: () async {
                           final picked = await selectDate(
                             initialDate: selectedDate,
@@ -436,16 +551,35 @@ class _AssignmentPageState extends State<AssignmentPage> {
 
                       DropdownButtonFormField<String>(
                         initialValue: assignmentType,
+                        style: const TextStyle(
+                          color: AcadexApp.midnightNavy,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        dropdownColor: AcadexApp.inputBackgroundColor,
+                        iconEnabledColor: AcadexApp.midnightNavy,
                         decoration: const InputDecoration(labelText: 'Type'),
                         items: const [
                           DropdownMenuItem(
                             value: 'Take Home',
-                            child: Text('Take Home'),
+                            child: Text(
+                              'Take Home',
+                              style: TextStyle(color: AcadexApp.midnightNavy),
+                            ),
                           ),
-                          DropdownMenuItem(value: 'Quiz', child: Text('Quiz')),
+                          DropdownMenuItem(
+                            value: 'Quiz',
+                            child: Text(
+                              'Quiz',
+                              style: TextStyle(color: AcadexApp.midnightNavy),
+                            ),
+                          ),
                           DropdownMenuItem(
                             value: 'Essay Exam',
-                            child: Text('Essay Exam'),
+                            child: Text(
+                              'Essay Exam',
+                              style: TextStyle(color: AcadexApp.midnightNavy),
+                            ),
                           ),
                         ],
                         onChanged: (value) {
@@ -468,14 +602,31 @@ class _AssignmentPageState extends State<AssignmentPage> {
                       if (assignmentType == 'Take Home')
                         ListTile(
                           contentPadding: EdgeInsets.zero,
-                          title: const Text('Deadline'),
+                          title: const Text(
+                            'Deadline',
+                            style: TextStyle(
+                              color: AcadexApp.midnightNavy,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                           subtitle: deadline == null
-                              ? const Text('Select deadline')
+                              ? const Text(
+                                  'Select deadline',
+                                  style: TextStyle(
+                                    color: AcadexApp.cardMutedTextColor,
+                                  ),
+                                )
                               : Text(
                                   '${formatDate(deadline!)} '
                                   '${formatTime(deadline!)}',
+                                  style: const TextStyle(
+                                    color: AcadexApp.cardSecondaryTextColor,
+                                  ),
                                 ),
-                          trailing: const Icon(Icons.event),
+                          trailing: const Icon(
+                            Icons.event,
+                            color: AcadexApp.midnightNavy,
+                          ),
                           onTap: () async {
                             final pickedDate = await selectDate(
                               initialDate: deadline ?? selectedDate,
@@ -510,11 +661,30 @@ class _AssignmentPageState extends State<AssignmentPage> {
                       if (assignmentType != 'Take Home')
                         ListTile(
                           contentPadding: EdgeInsets.zero,
-                          title: const Text('Start Time'),
+                          title: const Text(
+                            'Start Time',
+                            style: TextStyle(
+                              color: AcadexApp.midnightNavy,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                           subtitle: startTime == null
-                              ? const Text('Select start time')
-                              : Text(formatTime(startTime!)),
-                          trailing: const Icon(Icons.access_time),
+                              ? const Text(
+                                  'Select start time',
+                                  style: TextStyle(
+                                    color: AcadexApp.cardMutedTextColor,
+                                  ),
+                                )
+                              : Text(
+                                  formatTime(startTime!),
+                                  style: const TextStyle(
+                                    color: AcadexApp.cardSecondaryTextColor,
+                                  ),
+                                ),
+                          trailing: const Icon(
+                            Icons.access_time,
+                            color: AcadexApp.midnightNavy,
+                          ),
                           onTap: () async {
                             final picked = await selectTime(
                               initialTime: startTime == null
@@ -540,17 +710,30 @@ class _AssignmentPageState extends State<AssignmentPage> {
 
                       DropdownButtonFormField<String>(
                         initialValue: bookType,
+                        style: const TextStyle(
+                          color: AcadexApp.midnightNavy,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        dropdownColor: AcadexApp.inputBackgroundColor,
+                        iconEnabledColor: AcadexApp.midnightNavy,
                         decoration: const InputDecoration(
                           labelText: 'Book Type',
                         ),
                         items: const [
                           DropdownMenuItem(
                             value: 'Open Book',
-                            child: Text('Open Book'),
+                            child: Text(
+                              'Open Book',
+                              style: TextStyle(color: AcadexApp.midnightNavy),
+                            ),
                           ),
                           DropdownMenuItem(
                             value: 'Closed Book',
-                            child: Text('Closed Book'),
+                            child: Text(
+                              'Closed Book',
+                              style: TextStyle(color: AcadexApp.midnightNavy),
+                            ),
                           ),
                         ],
                         onChanged: (value) {
@@ -566,6 +749,7 @@ class _AssignmentPageState extends State<AssignmentPage> {
 
                       TextField(
                         controller: locationController,
+                        style: const TextStyle(color: AcadexApp.midnightNavy),
                         decoration: const InputDecoration(
                           labelText: 'Location',
                         ),
@@ -576,6 +760,7 @@ class _AssignmentPageState extends State<AssignmentPage> {
                       TextField(
                         controller: descriptionController,
                         maxLines: 4,
+                        style: const TextStyle(color: AcadexApp.midnightNavy),
                         decoration: const InputDecoration(
                           labelText: 'Description / Parts to Cover',
                           alignLabelWithHint: true,
@@ -689,27 +874,55 @@ class _AssignmentPageState extends State<AssignmentPage> {
 
         title: Text(
           assignment.title,
-          style: Theme.of(context).textTheme.titleLarge,
+          style: const TextStyle(
+            color: AcadexApp.cardPrimaryTextColor,
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+          ),
         ),
 
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (assignment.module.isNotEmpty) Text(assignment.module),
+            if (assignment.module.isNotEmpty)
+              Text(
+                assignment.module,
+                style: const TextStyle(
+                  color: AcadexApp.cardSecondaryTextColor,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
 
-            if (eventTime != null)
+            if (eventTime != null) ...[
+              const SizedBox(height: 2),
               Text(
                 '${assignment.assignmentType} • '
                 '${formatTime(eventTime)}',
+                style: const TextStyle(
+                  color: AcadexApp.cardSecondaryTextColor,
+                  fontSize: 12,
+                ),
               ),
+            ],
 
-            if (assignment.location.isNotEmpty) Text(assignment.location),
+            if (assignment.location.isNotEmpty) ...[
+              const SizedBox(height: 2),
+              Text(
+                assignment.location,
+                style: const TextStyle(
+                  color: AcadexApp.cardMutedTextColor,
+                  fontSize: 12,
+                ),
+              ),
+            ],
           ],
         ),
 
         isThreeLine: true,
 
         trailing: PopupMenuButton<String>(
+          iconColor: AcadexApp.midnightNavy,
           onSelected: (value) {
             if (value == 'edit') {
               editAssignment(assignment);
@@ -720,8 +933,14 @@ class _AssignmentPageState extends State<AssignmentPage> {
             }
           },
           itemBuilder: (_) => const [
-            PopupMenuItem(value: 'edit', child: Text('Edit')),
-            PopupMenuItem(value: 'delete', child: Text('Delete')),
+            PopupMenuItem(
+              value: 'edit',
+              child: Text('Edit', style: TextStyle(color: AcadexApp.midnightNavy)),
+            ),
+            PopupMenuItem(
+              value: 'delete',
+              child: Text('Delete', style: TextStyle(color: AcadexApp.midnightNavy)),
+            ),
           ],
         ),
 
@@ -729,36 +948,62 @@ class _AssignmentPageState extends State<AssignmentPage> {
           showDialog(
             context: context,
             builder: (_) => AlertDialog(
-              title: Text(assignment.title),
+              title: Text(
+                assignment.title,
+                style: const TextStyle(
+                  color: AcadexApp.midnightNavy,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
               content: SingleChildScrollView(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (assignment.module.isNotEmpty)
-                      Text('Module: ${assignment.module}'),
+                      Text(
+                        'Module: ${assignment.module}',
+                        style: const TextStyle(color: AcadexApp.midnightNavy),
+                      ),
 
                     const SizedBox(height: 8),
 
-                    Text('Type: ${assignment.assignmentType}'),
+                    Text(
+                      'Type: ${assignment.assignmentType}',
+                      style: const TextStyle(color: AcadexApp.midnightNavy),
+                    ),
 
                     const SizedBox(height: 8),
 
-                    Text('Book: ${assignment.bookType}'),
+                    Text(
+                      'Book: ${assignment.bookType}',
+                      style: const TextStyle(color: AcadexApp.midnightNavy),
+                    ),
 
                     const SizedBox(height: 8),
 
                     if (assignment.location.isNotEmpty)
-                      Text('Location: ${assignment.location}'),
+                      Text(
+                        'Location: ${assignment.location}',
+                        style: const TextStyle(color: AcadexApp.midnightNavy),
+                      ),
 
                     if (assignment.description.isNotEmpty) ...[
                       const SizedBox(height: 12),
                       const Text(
                         'Description:',
-                        style: TextStyle(fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: AcadexApp.midnightNavy,
+                        ),
                       ),
                       const SizedBox(height: 4),
-                      Text(assignment.description),
+                      Text(
+                        assignment.description,
+                        style: const TextStyle(
+                          color: AcadexApp.cardSecondaryTextColor,
+                        ),
+                      ),
                     ],
                   ],
                 ),
@@ -766,7 +1011,13 @@ class _AssignmentPageState extends State<AssignmentPage> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Close'),
+                  child: const Text(
+                    'Close',
+                    style: TextStyle(
+                      color: AcadexApp.midnightNavy,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -790,13 +1041,15 @@ class _AssignmentPageState extends State<AssignmentPage> {
           padding: const EdgeInsets.only(top: 16, bottom: 8),
           child: Text(
             dateHeading(date),
-            style: Theme.of(
-              context,
-            ).textTheme.titleLarge?.copyWith(letterSpacing: 0.8),
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  letterSpacing: 0.8,
+                  color: AcadexApp.primaryTextColor,
+                  fontWeight: FontWeight.w700,
+                ),
           ),
         ),
 
-        const Divider(),
+        const Divider(color: AcadexApp.darkSurfaceDivider),
 
         ...assignments.map(assignmentCard),
       ],

@@ -90,6 +90,13 @@ class _ExamPageState extends State<ExamPage> {
                       DropdownButtonFormField<TimetableModule?>(
                         initialValue: selectedModule,
                         isExpanded: true,
+                        style: const TextStyle(
+                          color: AcadexApp.midnightNavy,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        dropdownColor: AcadexApp.inputBackgroundColor,
+                        iconEnabledColor: AcadexApp.midnightNavy,
                         decoration: const InputDecoration(labelText: 'Module'),
                         items: [
                           ...modules.map((module) {
@@ -99,12 +106,18 @@ class _ExamPageState extends State<ExamPage> {
                                 '${module.code} - ${module.name}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: AcadexApp.midnightNavy,
+                                ),
                               ),
                             );
                           }),
                           const DropdownMenuItem<TimetableModule?>(
                             value: null,
-                            child: Text('Other'),
+                            child: Text(
+                              'Other',
+                              style: TextStyle(color: AcadexApp.midnightNavy),
+                            ),
                           ),
                         ],
                         onChanged: (value) {
@@ -119,6 +132,7 @@ class _ExamPageState extends State<ExamPage> {
 
                         TextField(
                           controller: otherModuleController,
+                          style: const TextStyle(color: AcadexApp.midnightNavy),
                           decoration: const InputDecoration(
                             labelText: 'Other Module',
                             hintText: 'Enter module name',
@@ -130,13 +144,25 @@ class _ExamPageState extends State<ExamPage> {
 
                       ListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: const Text('Date'),
+                        title: const Text(
+                          'Date',
+                          style: TextStyle(
+                            color: AcadexApp.midnightNavy,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                         subtitle: Text(
                           selectedDate == null
                               ? 'Optional'
                               : formatDate(selectedDate!),
+                          style: const TextStyle(
+                            color: AcadexApp.cardSecondaryTextColor,
+                          ),
                         ),
-                        trailing: const Icon(Icons.calendar_today),
+                        trailing: const Icon(
+                          Icons.calendar_today,
+                          color: AcadexApp.midnightNavy,
+                        ),
                         onTap: () async {
                           final picked = await selectDate(
                             initialDate: selectedDate ?? DateTime.now(),
@@ -154,13 +180,25 @@ class _ExamPageState extends State<ExamPage> {
 
                       ListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: const Text('Start Time'),
+                        title: const Text(
+                          'Start Time',
+                          style: TextStyle(
+                            color: AcadexApp.midnightNavy,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                         subtitle: Text(
                           startTime == null
                               ? 'Optional'
                               : formatTime(startTime!),
+                          style: const TextStyle(
+                            color: AcadexApp.cardSecondaryTextColor,
+                          ),
                         ),
-                        trailing: const Icon(Icons.access_time),
+                        trailing: const Icon(
+                          Icons.access_time,
+                          color: AcadexApp.midnightNavy,
+                        ),
                         onTap: () async {
                           final picked = await selectTime(
                             initialTime: const TimeOfDay(hour: 8, minute: 0),
@@ -184,11 +222,23 @@ class _ExamPageState extends State<ExamPage> {
 
                       ListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: const Text('End Time'),
+                        title: const Text(
+                          'End Time',
+                          style: TextStyle(
+                            color: AcadexApp.midnightNavy,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                         subtitle: Text(
                           endTime == null ? 'Optional' : formatTime(endTime!),
+                          style: const TextStyle(
+                            color: AcadexApp.cardSecondaryTextColor,
+                          ),
                         ),
-                        trailing: const Icon(Icons.access_time),
+                        trailing: const Icon(
+                          Icons.access_time,
+                          color: AcadexApp.midnightNavy,
+                        ),
                         onTap: () async {
                           final picked = await selectTime(
                             initialTime: const TimeOfDay(hour: 10, minute: 0),
@@ -214,6 +264,7 @@ class _ExamPageState extends State<ExamPage> {
 
                       TextField(
                         controller: locationController,
+                        style: const TextStyle(color: AcadexApp.midnightNavy),
                         decoration: const InputDecoration(
                           labelText: 'Location',
                           hintText: 'Optional',
@@ -304,8 +355,8 @@ class _ExamPageState extends State<ExamPage> {
             AcadexIconChip(
               icon: Icons.menu_book_rounded,
               backgroundColor: exam.date == null
-                  ? AcadexApp.warning
-                  : AcadexApp.primaryBlue,
+                  ? AcadexApp.warningColor
+                  : AcadexApp.midnightNavy,
               size: 38,
               borderRadius: BorderRadius.circular(12),
             ),
@@ -323,30 +374,66 @@ class _ExamPageState extends State<ExamPage> {
           ],
         ),
 
-        title: Text(exam.module, style: Theme.of(context).textTheme.titleMedium),
+        title: Text(
+          exam.module,
+          style: const TextStyle(
+            color: AcadexApp.cardPrimaryTextColor,
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
 
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (exam.startTime != null)
-              Text('Start: ${formatTime(exam.startTime!)}'),
+              Text(
+                'Start: ${formatTime(exam.startTime!)}',
+                style: const TextStyle(
+                  color: AcadexApp.cardSecondaryTextColor,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
 
-            if (exam.endTime != null) Text('End: ${formatTime(exam.endTime!)}'),
+            if (exam.endTime != null)
+              Text(
+                'End: ${formatTime(exam.endTime!)}',
+                style: const TextStyle(
+                  color: AcadexApp.cardSecondaryTextColor,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
 
-            if (exam.location.isNotEmpty) Text(exam.location),
+            if (exam.location.isNotEmpty)
+              Text(
+                exam.location,
+                style: const TextStyle(
+                  color: AcadexApp.cardMutedTextColor,
+                  fontSize: 12,
+                ),
+              ),
           ],
         ),
 
         isThreeLine: exam.startTime != null || exam.endTime != null,
 
         trailing: PopupMenuButton<String>(
+          iconColor: AcadexApp.midnightNavy,
           onSelected: (value) {
             if (value == 'delete') {
               deleteExam(exam);
             }
           },
           itemBuilder: (_) => const [
-            PopupMenuItem(value: 'delete', child: Text('Delete')),
+            PopupMenuItem(
+              value: 'delete',
+              child: Text(
+                'Delete',
+                style: TextStyle(color: AcadexApp.midnightNavy),
+              ),
+            ),
           ],
         ),
       ),
@@ -401,13 +488,15 @@ class _ExamPageState extends State<ExamPage> {
                         padding: const EdgeInsets.only(top: 16, bottom: 8),
                         child: Text(
                           dateHeading(date),
-                          style: Theme.of(
-                            context,
-                          ).textTheme.titleLarge?.copyWith(letterSpacing: 0.8),
+                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                letterSpacing: 0.8,
+                                color: AcadexApp.primaryTextColor,
+                                fontWeight: FontWeight.w700,
+                              ),
                         ),
                       ),
 
-                      const Divider(),
+                      const Divider(color: AcadexApp.darkSurfaceDivider),
 
                       ...exams.map(examCard),
                     ],
@@ -422,11 +511,12 @@ class _ExamPageState extends State<ExamPage> {
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
+                        color: AcadexApp.primaryTextColor,
                       ),
                     ),
                   ),
 
-                  const Divider(),
+                  const Divider(color: AcadexApp.darkSurfaceDivider),
 
                   ...undatedExams.map(undatedExamCard),
                 ],

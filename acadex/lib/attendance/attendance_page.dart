@@ -53,6 +53,13 @@ class _AttendancePageState extends State<AttendancePage> {
                             ? "other"
                             : selectedModule!.key.toString(),
                         isExpanded: true,
+                        style: const TextStyle(
+                          color: AcadexApp.midnightNavy,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        dropdownColor: AcadexApp.inputBackgroundColor,
+                        iconEnabledColor: AcadexApp.midnightNavy,
                         decoration: const InputDecoration(
                           labelText: "Select Module",
                         ),
@@ -64,12 +71,18 @@ class _AttendancePageState extends State<AttendancePage> {
                                 "${module.code} - ${module.name}",
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: AcadexApp.midnightNavy,
+                                ),
                               ),
                             );
                           }),
                           const DropdownMenuItem<String>(
                             value: "other",
-                            child: Text("Other"),
+                            child: Text(
+                              "Other",
+                              style: TextStyle(color: AcadexApp.midnightNavy),
+                            ),
                           ),
                         ],
 
@@ -98,6 +111,7 @@ class _AttendancePageState extends State<AttendancePage> {
                     if (otherModule) ...[
                       TextField(
                         controller: codeController,
+                        style: const TextStyle(color: AcadexApp.midnightNavy),
                         decoration: const InputDecoration(
                           labelText: "Module Code",
                         ),
@@ -107,6 +121,7 @@ class _AttendancePageState extends State<AttendancePage> {
 
                       TextField(
                         controller: nameController,
+                        style: const TextStyle(color: AcadexApp.midnightNavy),
                         decoration: const InputDecoration(
                           labelText: "Module Name",
                         ),
@@ -222,14 +237,15 @@ class _AttendancePageState extends State<AttendancePage> {
                       leading: AcadexIconChip(
                         icon: Icons.fact_check_rounded,
                         backgroundColor: percentage >= 75
-                            ? AcadexApp.success
-                            : AcadexApp.primaryBlue,
+                            ? AcadexApp.successColor
+                            : AcadexApp.errorColor,
                         size: 42,
                         borderRadius: BorderRadius.circular(14),
                       ),
                       title: Text(
                         module.moduleCode,
                         style: const TextStyle(
+                          color: AcadexApp.cardPrimaryTextColor,
                           fontWeight: FontWeight.w700,
                           fontSize: 16,
                         ),
@@ -241,8 +257,9 @@ class _AttendancePageState extends State<AttendancePage> {
                           Text(
                             module.moduleName,
                             style: const TextStyle(
-                              color: AcadexApp.mainText,
+                              color: AcadexApp.cardSecondaryTextColor,
                               fontSize: 13,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                           const SizedBox(height: 4),
@@ -252,9 +269,9 @@ class _AttendancePageState extends State<AttendancePage> {
                                 "${percentage.toStringAsFixed(1)}%",
                                 style: TextStyle(
                                   color: percentage >= 75
-                                      ? AcadexApp.success
-                                      : AcadexApp.error,
-                                  fontWeight: FontWeight.bold,
+                                      ? AcadexApp.successColor
+                                      : AcadexApp.errorColor,
+                                  fontWeight: FontWeight.w800,
                                   fontSize: 13,
                                 ),
                               ),
@@ -262,7 +279,7 @@ class _AttendancePageState extends State<AttendancePage> {
                               Text(
                                 "(${presentHours.toStringAsFixed(1)} / ${totalHours.toStringAsFixed(1)} hrs)",
                                 style: const TextStyle(
-                                  color: AcadexApp.secondaryText,
+                                  color: AcadexApp.cardSecondaryTextColor,
                                   fontSize: 12,
                                 ),
                               ),
@@ -272,8 +289,12 @@ class _AttendancePageState extends State<AttendancePage> {
                       ),
                       isThreeLine: true,
                       trailing: PopupMenuButton(
+                        iconColor: AcadexApp.midnightNavy,
                         itemBuilder: (context) => [
-                          const PopupMenuItem(value: "edit", child: Text("Edit")),
+                          const PopupMenuItem(
+                            value: "edit",
+                            child: Text("Edit"),
+                          ),
                           const PopupMenuItem(
                             value: "delete",
                             child: Text("Delete"),
@@ -303,7 +324,8 @@ class _AttendancePageState extends State<AttendancePage> {
                             );
 
                             if (confirm == true) {
-                              for (final lecture in lectureBox.values.toList()) {
+                              for (final lecture
+                                  in lectureBox.values.toList()) {
                                 if (lecture.moduleKey == box.keyAt(index)) {
                                   await lecture.delete();
                                 }
@@ -333,12 +355,15 @@ class _AttendancePageState extends State<AttendancePage> {
                                     children: [
                                       TextField(
                                         controller: codeController,
+                                        style: const TextStyle(color: AcadexApp.midnightNavy),
                                         decoration: const InputDecoration(
                                           labelText: "Module Code",
                                         ),
                                       ),
+                                      const SizedBox(height: 12),
                                       TextField(
                                         controller: nameController,
+                                        style: const TextStyle(color: AcadexApp.midnightNavy),
                                         decoration: const InputDecoration(
                                           labelText: "Module Name",
                                         ),

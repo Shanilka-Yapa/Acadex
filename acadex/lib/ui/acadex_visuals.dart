@@ -13,9 +13,7 @@ class AcadexScaffoldBackground extends StatelessWidget {
     return Container(
       width: double.infinity,
       height: double.infinity,
-      decoration: const BoxDecoration(
-        gradient: AcadexApp.backgroundGradient,
-      ),
+      decoration: const BoxDecoration(gradient: AcadexApp.backgroundGradient),
       child: child,
     );
   }
@@ -41,25 +39,25 @@ class AcadexGlassFab extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         borderRadius: borderRadius,
-        gradient: LinearGradient(
+        gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            AcadexApp.primaryAccent.withValues(alpha: 0.45),
-            AcadexApp.primaryAccent.withValues(alpha: 0.20),
+            AcadexApp.sunflowerYellow,
+            Color(0xFFFFB81C),
           ],
         ),
         boxShadow: [
           BoxShadow(
-            color: AcadexApp.primaryAccent.withValues(alpha: 0.25),
-            blurRadius: 16,
-            spreadRadius: 1,
+            color: Colors.black.withValues(alpha: 0.35),
+            blurRadius: 14,
             offset: const Offset(0, 4),
           ),
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.35),
+            color: AcadexApp.sunflowerYellow.withValues(alpha: 0.30),
             blurRadius: 10,
-            offset: const Offset(0, 4),
+            spreadRadius: 1,
+            offset: const Offset(0, 2),
           ),
         ],
       ),
@@ -72,12 +70,12 @@ class AcadexGlassFab extends StatelessWidget {
             onTap: onPressed,
             borderRadius: borderRadius,
             splashFactory: NoSplash.splashFactory,
-            highlightColor: Colors.white.withValues(alpha: 0.1),
-            child: const Padding(
-              padding: EdgeInsets.all(16),
+            highlightColor: Colors.white.withValues(alpha: 0.2),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
               child: Icon(
-                Icons.add_rounded,
-                color: Colors.white,
+                icon,
+                color: AcadexApp.midnightNavy,
                 size: 28,
               ),
             ),
@@ -106,21 +104,21 @@ class AcadexGlassButton extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
-        gradient: LinearGradient(
+        gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Colors.white.withValues(alpha: 0.18),
-            Colors.white.withValues(alpha: 0.05),
+            AcadexApp.sunflowerYellow,
+            Color(0xFFFFB81C),
           ],
         ),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.28),
+          color: AcadexApp.midnightNavy.withValues(alpha: 0.15),
           width: 1.2,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.2),
+            color: Colors.black.withValues(alpha: 0.25),
             blurRadius: 8,
             offset: const Offset(0, 3),
           ),
@@ -133,19 +131,19 @@ class AcadexGlassButton extends StatelessWidget {
           onTap: onPressed,
           borderRadius: BorderRadius.circular(14),
           splashFactory: NoSplash.splashFactory,
-          highlightColor: Colors.white.withValues(alpha: 0.12),
+          highlightColor: Colors.white.withValues(alpha: 0.15),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, size: 18, color: Colors.white),
+                Icon(icon, size: 18, color: AcadexApp.midnightNavy),
                 const SizedBox(width: 6),
                 Text(
                   label,
                   style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
+                    color: AcadexApp.midnightNavy,
+                    fontWeight: FontWeight.w700,
                     fontSize: 13,
                     letterSpacing: 0.2,
                   ),
@@ -162,7 +160,7 @@ class AcadexGlassButton extends StatelessWidget {
 class AcadexIconChip extends StatelessWidget {
   final IconData icon;
   final Color backgroundColor;
-  final Color iconColor;
+  final Color? iconColor;
   final double size;
   final BorderRadius borderRadius;
 
@@ -170,22 +168,67 @@ class AcadexIconChip extends StatelessWidget {
     super.key,
     required this.icon,
     required this.backgroundColor,
-    this.iconColor = Colors.white,
+    this.iconColor,
     this.size = 44,
     this.borderRadius = const BorderRadius.all(Radius.circular(16)),
   });
 
   @override
   Widget build(BuildContext context) {
+    const darkNavy = AcadexApp.midnightNavy;
+
+    // High contrast icon color determination
+    Color effectiveIconColor;
+    if (iconColor != null && iconColor != Colors.white) {
+      effectiveIconColor = iconColor!;
+    } else if (backgroundColor == AcadexApp.sunflowerYellow ||
+        backgroundColor == AcadexApp.powderBlue ||
+        backgroundColor == AcadexApp.primaryAccent ||
+        backgroundColor == AcadexApp.lightAccent) {
+      effectiveIconColor = darkNavy;
+    } else if (iconColor == Colors.white) {
+      effectiveIconColor =
+          ThemeData.estimateBrightnessForColor(backgroundColor) == Brightness.light
+              ? darkNavy
+              : backgroundColor;
+    } else {
+      effectiveIconColor = darkNavy;
+    }
+
+    // Determine container fill and border
+    Color fill;
+    Color border;
+    if (backgroundColor == AcadexApp.powderBlue) {
+      fill = darkNavy.withValues(alpha: 0.08);
+      border = darkNavy.withValues(alpha: 0.18);
+    } else if (backgroundColor == AcadexApp.sunflowerYellow) {
+      fill = AcadexApp.sunflowerYellow;
+      border = darkNavy.withValues(alpha: 0.15);
+      effectiveIconColor = darkNavy;
+    } else if (backgroundColor == AcadexApp.midnightNavy) {
+      fill = AcadexApp.midnightNavy;
+      border = AcadexApp.powderBlue.withValues(alpha: 0.25);
+      effectiveIconColor = AcadexApp.sunflowerYellow;
+    } else {
+      fill = backgroundColor.withValues(alpha: 0.16);
+      border = backgroundColor.withValues(alpha: 0.35);
+    }
+
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: backgroundColor.withValues(alpha: 0.12),
+        color: fill,
         borderRadius: borderRadius,
-        border: Border.all(color: backgroundColor.withValues(alpha: 0.20)),
+        border: Border.all(color: border, width: 1.2),
       ),
-      child: Icon(icon, color: iconColor == Colors.white ? backgroundColor : iconColor, size: size * 0.5),
+      child: Center(
+        child: Icon(
+          icon,
+          color: effectiveIconColor,
+          size: size * 0.5,
+        ),
+      ),
     );
   }
 }
@@ -243,22 +286,28 @@ class AcadexEmptyState extends StatelessWidget {
           children: [
             AcadexIconChip(
               icon: icon,
-              backgroundColor: AcadexApp.primaryBlue,
-              size: 60,
-              borderRadius: BorderRadius.circular(20),
+              backgroundColor: AcadexApp.sunflowerYellow,
+              iconColor: AcadexApp.midnightNavy,
+              size: 64,
+              borderRadius: BorderRadius.circular(22),
             ),
             const SizedBox(height: 18),
             Text(
               title,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleLarge,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    color: AcadexApp.primaryTextColor,
+                    fontWeight: FontWeight.w700,
+                  ),
             ),
             if (message != null && message!.isNotEmpty) ...[
               const SizedBox(height: 8),
               Text(
                 message!,
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyMedium,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: AcadexApp.secondaryTextColor,
+                    ),
               ),
             ],
             if (action case final actionWidget?) ...[
@@ -295,13 +344,19 @@ class AcadexSectionHeader extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: Theme.of(
-                  context,
-                ).textTheme.headlineSmall?.copyWith(letterSpacing: 0.1),
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      letterSpacing: 0.1,
+                      color: AcadexApp.primaryTextColor,
+                    ),
               ),
               if (subtitle != null) ...[
                 const SizedBox(height: 4),
-                Text(subtitle!, style: Theme.of(context).textTheme.bodyMedium),
+                Text(
+                  subtitle!,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: AcadexApp.secondaryTextColor,
+                      ),
+                ),
               ],
             ],
           ),
@@ -327,12 +382,15 @@ Future<TimeOfDay?> showAcadexTimePicker({
   final initialMinuteIndex = selectedMinute;
   final initialPeriodIndex = selectedPeriod == DayPeriod.am ? 0 : 1;
 
-  final hourController =
-      FixedExtentScrollController(initialItem: initialHourIndex);
-  final minuteController =
-      FixedExtentScrollController(initialItem: initialMinuteIndex);
-  final periodController =
-      FixedExtentScrollController(initialItem: initialPeriodIndex);
+  final hourController = FixedExtentScrollController(
+    initialItem: initialHourIndex,
+  );
+  final minuteController = FixedExtentScrollController(
+    initialItem: initialMinuteIndex,
+  );
+  final periodController = FixedExtentScrollController(
+    initialItem: initialPeriodIndex,
+  );
 
   final hourTextController = TextEditingController(
     text: selectedHour.toString().padLeft(2, '0'),
@@ -347,10 +405,13 @@ Future<TimeOfDay?> showAcadexTimePicker({
       return StatefulBuilder(
         builder: (context, setDialogState) {
           return AlertDialog(
-            backgroundColor: const Color(0xFF0F2636),
+            backgroundColor: AcadexApp.powderBlue,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(24),
-              side: const BorderSide(color: Color(0xFF1B3B52), width: 1),
+              side: const BorderSide(
+                color: AcadexApp.cardBorderColor,
+                width: 1.2,
+              ),
             ),
             title: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -358,7 +419,7 @@ Future<TimeOfDay?> showAcadexTimePicker({
                 const Text(
                   'Select Time',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: AcadexApp.midnightNavy,
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                   ),
@@ -368,7 +429,7 @@ Future<TimeOfDay?> showAcadexTimePicker({
                     isKeyboardMode
                         ? Icons.view_day_rounded
                         : Icons.keyboard_alt_rounded,
-                    color: AcadexApp.primaryAccent,
+                    color: AcadexApp.midnightNavy,
                   ),
                   tooltip: isKeyboardMode
                       ? 'Switch to Wheel'
@@ -377,10 +438,12 @@ Future<TimeOfDay?> showAcadexTimePicker({
                     setDialogState(() {
                       isKeyboardMode = !isKeyboardMode;
                       if (isKeyboardMode) {
-                        hourTextController.text =
-                            selectedHour.toString().padLeft(2, '0');
-                        minuteTextController.text =
-                            selectedMinute.toString().padLeft(2, '0');
+                        hourTextController.text = selectedHour
+                            .toString()
+                            .padLeft(2, '0');
+                        minuteTextController.text = selectedMinute
+                            .toString()
+                            .padLeft(2, '0');
                       } else {
                         final h = int.tryParse(hourTextController.text);
                         final m = int.tryParse(minuteTextController.text);
@@ -416,28 +479,35 @@ Future<TimeOfDay?> showAcadexTimePicker({
                               textAlign: TextAlign.center,
                               maxLength: 2,
                               style: const TextStyle(
-                                color: Colors.white,
+                                color: AcadexApp.midnightNavy,
                                 fontSize: 28,
                                 fontWeight: FontWeight.bold,
                               ),
                               decoration: InputDecoration(
                                 counterText: '',
                                 filled: true,
-                                fillColor: const Color(0xFF132D42),
+                                fillColor: Colors.white,
                                 contentPadding: const EdgeInsets.symmetric(
                                   vertical: 12,
                                 ),
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(14),
-                                  borderSide: BorderSide(
-                                    color: AcadexApp.primaryAccent
-                                        .withValues(alpha: 0.5),
+                                  borderSide: const BorderSide(
+                                    color: AcadexApp.inputBorderColor,
+                                    width: 1.2,
+                                  ),
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                  borderSide: const BorderSide(
+                                    color: AcadexApp.inputBorderColor,
+                                    width: 1.2,
                                   ),
                                 ),
                                 focusedBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(14),
                                   borderSide: const BorderSide(
-                                    color: AcadexApp.primaryAccent,
+                                    color: AcadexApp.midnightNavy,
                                     width: 2,
                                   ),
                                 ),
@@ -456,7 +526,7 @@ Future<TimeOfDay?> showAcadexTimePicker({
                             child: Text(
                               ':',
                               style: TextStyle(
-                                color: AcadexApp.primaryAccent,
+                                color: AcadexApp.midnightNavy,
                                 fontSize: 28,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -472,28 +542,35 @@ Future<TimeOfDay?> showAcadexTimePicker({
                               textAlign: TextAlign.center,
                               maxLength: 2,
                               style: const TextStyle(
-                                color: Colors.white,
+                                color: AcadexApp.midnightNavy,
                                 fontSize: 28,
                                 fontWeight: FontWeight.bold,
                               ),
                               decoration: InputDecoration(
                                 counterText: '',
                                 filled: true,
-                                fillColor: const Color(0xFF132D42),
+                                fillColor: Colors.white,
                                 contentPadding: const EdgeInsets.symmetric(
                                   vertical: 12,
                                 ),
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(14),
-                                  borderSide: BorderSide(
-                                    color: AcadexApp.primaryAccent
-                                        .withValues(alpha: 0.5),
+                                  borderSide: const BorderSide(
+                                    color: AcadexApp.inputBorderColor,
+                                    width: 1.2,
+                                  ),
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                  borderSide: const BorderSide(
+                                    color: AcadexApp.inputBorderColor,
+                                    width: 1.2,
                                   ),
                                 ),
                                 focusedBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(14),
                                   borderSide: const BorderSide(
-                                    color: AcadexApp.primaryAccent,
+                                    color: AcadexApp.midnightNavy,
                                     width: 2,
                                   ),
                                 ),
@@ -519,49 +596,61 @@ Future<TimeOfDay?> showAcadexTimePicker({
                                 ),
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 6,
+                                    horizontal: 12,
+                                    vertical: 8,
                                   ),
                                   decoration: BoxDecoration(
                                     color: selectedPeriod == DayPeriod.am
-                                        ? AcadexApp.primaryAccent
-                                        : const Color(0xFF132D42),
-                                    borderRadius: BorderRadius.circular(8),
+                                        ? AcadexApp.midnightNavy
+                                        : Colors.white,
+                                    borderRadius: BorderRadius.circular(10),
+                                    border: Border.all(
+                                      color: selectedPeriod == DayPeriod.am
+                                          ? AcadexApp.midnightNavy
+                                          : AcadexApp.inputBorderColor,
+                                      width: 1.2,
+                                    ),
                                   ),
                                   child: Text(
                                     'AM',
                                     style: TextStyle(
                                       color: selectedPeriod == DayPeriod.am
                                           ? Colors.white
-                                          : const Color(0xFF8A99A8),
+                                          : AcadexApp.midnightNavy,
                                       fontWeight: FontWeight.bold,
                                       fontSize: 14,
                                     ),
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: 6),
+                              const SizedBox(height: 8),
                               GestureDetector(
                                 onTap: () => setDialogState(
                                   () => selectedPeriod = DayPeriod.pm,
                                 ),
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 6,
+                                    horizontal: 12,
+                                    vertical: 8,
                                   ),
                                   decoration: BoxDecoration(
                                     color: selectedPeriod == DayPeriod.pm
-                                        ? AcadexApp.primaryAccent
-                                        : const Color(0xFF132D42),
-                                    borderRadius: BorderRadius.circular(8),
+                                        ? AcadexApp.midnightNavy
+                                        : Colors.white,
+                                    borderRadius: BorderRadius.circular(10),
+                                    border: Border.all(
+                                      color: selectedPeriod == DayPeriod.pm
+                                          ? AcadexApp.midnightNavy
+                                          : AcadexApp.inputBorderColor,
+                                      width: 1.2,
+                                    ),
                                   ),
                                   child: Text(
                                     'PM',
                                     style: TextStyle(
                                       color: selectedPeriod == DayPeriod.pm
                                           ? Colors.white
-                                          : const Color(0xFF8A99A8),
+                                          : AcadexApp.midnightNavy,
                                       fontWeight: FontWeight.bold,
                                       fontSize: 14,
                                     ),
@@ -595,7 +684,7 @@ Future<TimeOfDay?> showAcadexTimePicker({
                                   child: Text(
                                     hour.toString().padLeft(2, '0'),
                                     style: const TextStyle(
-                                      color: Colors.white,
+                                      color: AcadexApp.midnightNavy,
                                       fontSize: 22,
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -609,7 +698,7 @@ Future<TimeOfDay?> showAcadexTimePicker({
                         const Text(
                           ':',
                           style: TextStyle(
-                            color: AcadexApp.primaryAccent,
+                            color: AcadexApp.midnightNavy,
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
                           ),
@@ -632,7 +721,7 @@ Future<TimeOfDay?> showAcadexTimePicker({
                                   child: Text(
                                     index.toString().padLeft(2, '0'),
                                     style: const TextStyle(
-                                      color: Colors.white,
+                                      color: AcadexApp.midnightNavy,
                                       fontSize: 22,
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -652,8 +741,9 @@ Future<TimeOfDay?> showAcadexTimePicker({
                             diameterRatio: 1.2,
                             physics: const FixedExtentScrollPhysics(),
                             onSelectedItemChanged: (index) {
-                              selectedPeriod =
-                                  index == 0 ? DayPeriod.am : DayPeriod.pm;
+                              selectedPeriod = index == 0
+                                  ? DayPeriod.am
+                                  : DayPeriod.pm;
                             },
                             childDelegate: ListWheelChildBuilderDelegate(
                               childCount: 2,
@@ -662,7 +752,7 @@ Future<TimeOfDay?> showAcadexTimePicker({
                                   child: Text(
                                     index == 0 ? 'AM' : 'PM',
                                     style: const TextStyle(
-                                      color: AcadexApp.primaryAccent,
+                                      color: AcadexApp.midnightNavy,
                                       fontSize: 18,
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -680,7 +770,10 @@ Future<TimeOfDay?> showAcadexTimePicker({
                 onPressed: () => Navigator.pop(dialogContext, null),
                 child: const Text(
                   'Cancel',
-                  style: TextStyle(color: Color(0xFF8A99A8)),
+                  style: TextStyle(
+                    color: AcadexApp.midnightNavy,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
               ElevatedButton(
@@ -712,4 +805,3 @@ Future<TimeOfDay?> showAcadexTimePicker({
     },
   );
 }
-

@@ -31,6 +31,7 @@ class _GpaPageState extends State<GpaPage> {
               TextField(
                 controller: semesterController,
                 keyboardType: TextInputType.number,
+                style: const TextStyle(color: AcadexApp.midnightNavy),
                 decoration: const InputDecoration(labelText: "Semester Number"),
               ),
               const SizedBox(height: 16),
@@ -39,6 +40,7 @@ class _GpaPageState extends State<GpaPage> {
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
+                style: const TextStyle(color: AcadexApp.midnightNavy),
                 decoration: const InputDecoration(labelText: "Weight"),
               ),
             ],
@@ -141,20 +143,24 @@ class _GpaPageState extends State<GpaPage> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(
+                                    const Text(
                                       "Overall GPA",
-                                      style: Theme.of(context).textTheme.titleMedium
-                                          ?.copyWith(
-                                            letterSpacing: 1.1,
-                                            color: AcadexApp.textSecondary,
-                                          ),
+                                      style: TextStyle(
+                                        letterSpacing: 1.1,
+                                        color: AcadexApp.cardSecondaryTextColor,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w700,
+                                      ),
                                     ),
                                     const SizedBox(height: 8),
                                     Text(
                                       cgpa.toStringAsFixed(2),
-                                      style: Theme.of(
-                                        context,
-                                      ).textTheme.headlineLarge,
+                                      style: const TextStyle(
+                                        color: AcadexApp.midnightNavy,
+                                        fontSize: 34,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: -0.5,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -209,6 +215,7 @@ class _GpaPageState extends State<GpaPage> {
                         title: Text(
                           "Semester ${semester.semesterNo}",
                           style: const TextStyle(
+                            color: AcadexApp.cardPrimaryTextColor,
                             fontWeight: FontWeight.w700,
                             fontSize: 16,
                           ),
@@ -217,13 +224,30 @@ class _GpaPageState extends State<GpaPage> {
                           padding: const EdgeInsets.only(top: 4),
                           child: Text(
                             "Weight: ${semester.weight}  •  GPA: ${gpa.toStringAsFixed(2)}",
-                            style: const TextStyle(color: AcadexApp.secondaryText),
+                            style: const TextStyle(
+                              color: AcadexApp.cardSecondaryTextColor,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                         trailing: PopupMenuButton(
+                          iconColor: AcadexApp.midnightNavy,
                           itemBuilder: (_) => const [
-                            PopupMenuItem(value: "edit", child: Text("Edit")),
-                            PopupMenuItem(value: "delete", child: Text("Delete")),
+                            PopupMenuItem(
+                              value: "edit",
+                              child: Text(
+                                "Edit",
+                                style: TextStyle(color: AcadexApp.midnightNavy),
+                              ),
+                            ),
+                            PopupMenuItem(
+                              value: "delete",
+                              child: Text(
+                                "Delete",
+                                style: TextStyle(color: AcadexApp.midnightNavy),
+                              ),
+                            ),
                           ],
                           onSelected: (value) async {
                             if (value == "edit") {
@@ -246,6 +270,9 @@ class _GpaPageState extends State<GpaPage> {
                                         TextField(
                                           controller: semesterController,
                                           keyboardType: TextInputType.number,
+                                          style: const TextStyle(
+                                            color: AcadexApp.midnightNavy,
+                                          ),
                                           decoration: const InputDecoration(
                                             labelText: "Semester Number",
                                           ),
@@ -257,6 +284,9 @@ class _GpaPageState extends State<GpaPage> {
                                               const TextInputType.numberWithOptions(
                                                 decimal: true,
                                               ),
+                                          style: const TextStyle(
+                                            color: AcadexApp.midnightNavy,
+                                          ),
                                           decoration: const InputDecoration(
                                             labelText: "Weight",
                                           ),
@@ -265,6 +295,10 @@ class _GpaPageState extends State<GpaPage> {
                                     ),
                                   ),
                                   actions: [
+                                    TextButton(
+                                      onPressed: () => Navigator.pop(context),
+                                      child: const Text("Cancel"),
+                                    ),
                                     ElevatedButton(
                                       onPressed: () async {
                                         semester.semesterNo = int.parse(
