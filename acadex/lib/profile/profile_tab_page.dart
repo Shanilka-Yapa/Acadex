@@ -12,7 +12,6 @@ class ProfileTabPage extends StatelessWidget {
     final profile = Hive.box<Profile>('profile').getAt(0);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Profile')),
       body: PageBackground(
         child: Center(child: Text(profile?.name ?? 'No profile found')),
       ),

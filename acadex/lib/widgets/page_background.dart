@@ -10,7 +10,13 @@ class PageBackground extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        Image.asset('assets/images/background.png', fit: BoxFit.cover),
+        const ColoredBox(color: Colors.white),
+        Image.asset(
+          'assets/images/background.png',
+          fit: BoxFit.cover,
+          width: double.infinity,
+          height: double.infinity,
+        ),
         child,
       ],
     );

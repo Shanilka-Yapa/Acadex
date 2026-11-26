@@ -8,7 +8,6 @@ class BookmarkPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Bookmarks')),
       body: const PageBackground(
         child: Center(child: Text('No bookmarks yet')),
       ),

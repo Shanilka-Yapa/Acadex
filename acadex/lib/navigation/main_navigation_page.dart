@@ -13,22 +13,31 @@ class MainNavigationPage extends StatefulWidget {
 }
 
 class _MainNavigationPageState extends State<MainNavigationPage> {
-  int _selectedIndex = 0;
-
   final List<Widget> _pages = const [
     DashboardPage(),
-    BookmarkPage(),
     ProfileTabPage(),
+    BookmarkPage(),
   ];
 
   @override
+  void initState() {
+    super.initState();
+    acadexSelectedTabIndex.value = 0;
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: IndexedStack(index: _selectedIndex, children: _pages),
-      bottomNavigationBar: AcadexBottomNavigationBar(
-        currentIndex: _selectedIndex,
-        onTap: (index) => setState(() => _selectedIndex = index),
-      ),
+    return ValueListenableBuilder<int>(
+      valueListenable: acadexSelectedTabIndex,
+      builder: (context, selectedIndex, _) {
+        return Scaffold(
+          body: IndexedStack(index: selectedIndex, children: _pages),
+          bottomNavigationBar: AcadexBottomNavigationBar(
+            currentIndex: selectedIndex,
+            onTap: (index) => acadexSelectedTabIndex.value = index,
+          ),
+        );
+      },
     );
   }
 }

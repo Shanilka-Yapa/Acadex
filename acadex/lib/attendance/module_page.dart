@@ -3,6 +3,8 @@ import 'package:hive_ce_flutter/hive_flutter.dart';
 
 import 'lecture_model.dart';
 import 'attendance_module_model.dart';
+import '../widgets/acadex_bottom_navigation_bar.dart';
+import '../widgets/home_back_button.dart';
 import '../widgets/page_background.dart';
 
 class ModulePage extends StatefulWidget {
@@ -168,120 +170,138 @@ class _ModulePageState extends State<ModulePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(widget.module.moduleCode)),
       floatingActionButton: FloatingActionButton(
         onPressed: addLecture,
         child: const Icon(Icons.add),
       ),
+      bottomNavigationBar: buildInnerPageBottomNavigationBar(context),
       body: PageBackground(
-        child: ValueListenableBuilder(
-          valueListenable: Hive.box<Lecture>('lectures').listenable(),
-          builder: (context, box, _) {
-            final lectures = box.values
-                .where((lecture) => lecture.moduleKey == widget.moduleKey)
-                .toList();
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: HomeBackButton(),
+              ),
+              Expanded(
+                child: ValueListenableBuilder(
+                  valueListenable: Hive.box<Lecture>('lectures').listenable(),
+                  builder: (context, box, _) {
+                    final lectures = box.values
+                        .where(
+                          (lecture) => lecture.moduleKey == widget.moduleKey,
+                        )
+                        .toList();
 
-            double totalHours = 0;
-            double presentHours = 0;
+                    double totalHours = 0;
+                    double presentHours = 0;
 
-            for (final lecture in lectures) {
-              totalHours += lecture.durationHours;
+                    for (final lecture in lectures) {
+                      totalHours += lecture.durationHours;
 
-              if (lecture.attended) {
-                presentHours += lecture.durationHours;
-              }
-            }
+                      if (lecture.attended) {
+                        presentHours += lecture.durationHours;
+                      }
+                    }
 
-            final absentHours = totalHours - presentHours;
+                    final absentHours = totalHours - presentHours;
 
-            final attendance = totalHours == 0
-                ? 0
-                : (presentHours / totalHours) * 100;
+                    final attendance = totalHours == 0
+                        ? 0
+                        : (presentHours / totalHours) * 100;
 
-            return Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        children: [
-                          Text(
-                            "${attendance.toStringAsFixed(2)}%",
-                            style: const TextStyle(
-                              fontSize: 34,
-                              fontWeight: FontWeight.bold,
+                    return Column(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Card(
+                            child: Padding(
+                              padding: const EdgeInsets.all(16),
+                              child: Column(
+                                children: [
+                                  Text(
+                                    "${attendance.toStringAsFixed(2)}%",
+                                    style: const TextStyle(
+                                      fontSize: 34,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  Text(
+                                    "Present Hours : ${presentHours.toStringAsFixed(1)}",
+                                  ),
+                                  Text(
+                                    "Absent Hours : ${absentHours.toStringAsFixed(1)}",
+                                  ),
+                                  Text(
+                                    "Total Hours : ${totalHours.toStringAsFixed(1)}",
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
-                          const SizedBox(height: 12),
-                          Text(
-                            "Present Hours : ${presentHours.toStringAsFixed(1)}",
-                          ),
-                          Text(
-                            "Absent Hours : ${absentHours.toStringAsFixed(1)}",
-                          ),
-                        Text("Total Hours : ${totalHours.toStringAsFixed(1)}"),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
+                        ),
 
-                Expanded(
-                  child: lectures.isEmpty
-                      ? const Center(child: Text("No lectures added"))
-                      : ListView.builder(
-                          itemCount: lectures.length,
-                          itemBuilder: (context, index) {
-                            final lecture = lectures[index];
+                        Expanded(
+                          child: lectures.isEmpty
+                              ? const Center(child: Text("No lectures added"))
+                              : ListView.builder(
+                                  itemCount: lectures.length,
+                                  itemBuilder: (context, index) {
+                                    final lecture = lectures[index];
 
-                            return Card(
-                              margin: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 6,
-                              ),
-                              child: ListTile(
-                                title: Text(
-                                  lecture.date.toString().split(" ")[0],
-                                ),
-                                subtitle: Text(
-                                  "${lecture.startTime.hour.toString().padLeft(2, '0')}:${lecture.startTime.minute.toString().padLeft(2, '0')} - "
-                                  "${lecture.endTime.hour.toString().padLeft(2, '0')}:${lecture.endTime.minute.toString().padLeft(2, '0')}",
-                                ),
-                                trailing: PopupMenuButton(
-                                  itemBuilder: (context) => [
-                                    const PopupMenuItem(
-                                      value: "edit",
-                                      child: Text("Edit"),
-                                    ),
+                                    return Card(
+                                      margin: const EdgeInsets.symmetric(
+                                        horizontal: 16,
+                                        vertical: 6,
+                                      ),
+                                      child: ListTile(
+                                        title: Text(
+                                          lecture.date.toString().split(" ")[0],
+                                        ),
+                                        subtitle: Text(
+                                          "${lecture.startTime.hour.toString().padLeft(2, '0')}:${lecture.startTime.minute.toString().padLeft(2, '0')} - "
+                                          "${lecture.endTime.hour.toString().padLeft(2, '0')}:${lecture.endTime.minute.toString().padLeft(2, '0')}",
+                                        ),
+                                        trailing: PopupMenuButton(
+                                          itemBuilder: (context) => [
+                                            const PopupMenuItem(
+                                              value: "edit",
+                                              child: Text("Edit"),
+                                            ),
 
-                                    const PopupMenuItem(
-                                      value: "delete",
-                                      child: Text("Delete"),
-                                    ),
-                                  ],
+                                            const PopupMenuItem(
+                                              value: "delete",
+                                              child: Text("Delete"),
+                                            ),
+                                          ],
 
-                                  onSelected: (value) async {
-                                    if (value == "delete") {
-                                      await lecture.delete();
-                                    }
+                                          onSelected: (value) async {
+                                            if (value == "delete") {
+                                              await lecture.delete();
+                                            }
 
-                                    if (value == "edit") {
-                                      lecture.attended = !lecture.attended;
+                                            if (value == "edit") {
+                                              lecture.attended =
+                                                  !lecture.attended;
 
-                                      await lecture.save();
-                                    }
+                                              await lecture.save();
+                                            }
+                                          },
+                                        ),
+                                      ),
+                                    );
                                   },
                                 ),
-                              ),
-                            );
-                          },
                         ),
+                      ],
+                    );
+                  },
                 ),
-              ],
-            );
-          },
+              ),
+            ],
+          ),
         ),
       ),
     );

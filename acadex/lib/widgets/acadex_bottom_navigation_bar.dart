@@ -1,5 +1,19 @@
 import 'package:flutter/material.dart';
 
+final ValueNotifier<int> acadexSelectedTabIndex = ValueNotifier<int>(0);
+
+void navigateToAcadexTab(BuildContext context, int index) {
+  acadexSelectedTabIndex.value = index;
+  Navigator.of(context).popUntil((route) => route.isFirst);
+}
+
+Widget buildInnerPageBottomNavigationBar(BuildContext context) {
+  return AcadexBottomNavigationBar(
+    currentIndex: 2,
+    onTap: (index) => navigateToAcadexTab(context, index),
+  );
+}
+
 class AcadexBottomNavigationBar extends StatelessWidget {
   const AcadexBottomNavigationBar({
     super.key,
@@ -31,8 +45,8 @@ class AcadexBottomNavigationBar extends StatelessWidget {
       elevation: 0,
       items: const [
         BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
-        BottomNavigationBarItem(icon: Icon(Icons.bookmark), label: 'Bookmark'),
         BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile'),
+        BottomNavigationBarItem(icon: Icon(Icons.bookmark), label: 'Bookmark'),
       ],
     );
   }

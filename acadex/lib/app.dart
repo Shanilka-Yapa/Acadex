@@ -9,6 +9,17 @@ import 'welcomepage.dart';
 class AcadexApp extends StatelessWidget {
   const AcadexApp({super.key});
 
+  static const Color midnightNavy = Color(0xFF001744);
+  static const Color powderBlue = Color(0xFFC2DEFE);
+  static const Color primaryTextColor = midnightNavy;
+  static const Color secondaryTextColor = Color(0xFF314A70);
+  static const Color cardPrimaryTextColor = midnightNavy;
+  static const Color cardSecondaryTextColor = Color(0xFF243B5C);
+  static const Color cardMutedTextColor = Color(0xFF52657F);
+  static const Color inputBackgroundColor = Color(0xFFF8FBFF);
+  static const Color darkSurfaceDivider = Color(0x40001744);
+  static const Color warningColor = Color(0xFF8000FF);
+
   @override
   Widget build(BuildContext context) {
     final profileBox = Hive.box<Profile>('profile');
@@ -19,13 +30,13 @@ class AcadexApp extends StatelessWidget {
 
       theme: ThemeData(
         brightness: Brightness.light,
-        colorSchemeSeed: Colors.blue,
+        colorSchemeSeed: midnightNavy,
         useMaterial3: true,
       ),
 
       darkTheme: ThemeData(
         brightness: Brightness.dark,
-        colorSchemeSeed: Colors.blue,
+        colorSchemeSeed: midnightNavy,
         useMaterial3: true,
       ),
 

@@ -5,6 +5,8 @@ import 'attendance_module_model.dart';
 import 'lecture_model.dart';
 import 'module_page.dart';
 import '../timetable/timetable_model.dart';
+import '../widgets/acadex_bottom_navigation_bar.dart';
+import '../widgets/home_back_button.dart';
 import '../widgets/page_background.dart';
 
 class AttendancePage extends StatefulWidget {
@@ -15,7 +17,6 @@ class AttendancePage extends StatefulWidget {
 }
 
 class _AttendancePageState extends State<AttendancePage> {
-
   TimetableModule? selectedTimetableModule;
   bool useOtherModule = false;
 
@@ -162,200 +163,227 @@ class _AttendancePageState extends State<AttendancePage> {
     final lectureBox = Hive.box<Lecture>('lectures');
 
     return Scaffold(
-      appBar: AppBar(title: const Text("Attendance")),
-
       floatingActionButton: FloatingActionButton(
         onPressed: addModule,
         child: const Icon(Icons.add),
       ),
-
+      bottomNavigationBar: buildInnerPageBottomNavigationBar(context),
       body: PageBackground(
-        child: box.isEmpty
-            ? const Center(child: Text("No modules added"))
-            : ListView.builder(
-                padding: const EdgeInsets.all(16),
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: HomeBackButton(),
+              ),
+              Expanded(
+                child: box.isEmpty
+                    ? const Center(child: Text("No modules added"))
+                    : ListView.builder(
+                        padding: const EdgeInsets.all(16),
 
-                itemCount: box.length,
+                        itemCount: box.length,
 
-                itemBuilder: (context, index) {
-                  final module = box.getAt(index)!;
+                        itemBuilder: (context, index) {
+                          final module = box.getAt(index)!;
 
-                  double totalHours = 0;
-                  double presentHours = 0;
+                          double totalHours = 0;
+                          double presentHours = 0;
 
-                  final lectures = lectureBox.values
-                      .where((lecture) => lecture.moduleKey == box.keyAt(index))
-                      .toList();
+                          final lectures = lectureBox.values
+                              .where(
+                                (lecture) =>
+                                    lecture.moduleKey == box.keyAt(index),
+                              )
+                              .toList();
 
-                  for (var lecture in lectures) {
-                    totalHours += lecture.durationHours;
+                          for (var lecture in lectures) {
+                            totalHours += lecture.durationHours;
 
-                    if (lecture.attended) {
-                      presentHours += lecture.durationHours;
-                    }
-                  }
-
-                  final percentage = totalHours == 0
-                      ? 0
-                      : (presentHours / totalHours) * 100;
-
-                  return Card(
-                    margin: const EdgeInsets.only(bottom: 12),
-
-                    child: ListTile(
-                      title: Text(
-                        module.moduleCode,
-                        style: const TextStyle(fontWeight: FontWeight.bold),
-                      ),
-
-                      subtitle: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-
-                        children: [
-                          Text(module.moduleName),
-
-                          const SizedBox(height: 4),
-
-                          Text("Attendance: ${percentage.toStringAsFixed(1)}%"),
-
-                          Text(
-                            "${presentHours.toStringAsFixed(1)} / "
-                            "${totalHours.toStringAsFixed(1)} Hours",
-                          ),
-                        ],
-                      ),
-
-                      trailing: PopupMenuButton(
-                        itemBuilder: (context) => [
-                          const PopupMenuItem(
-                            value: "edit",
-                            child: Text("Edit"),
-                          ),
-
-                          const PopupMenuItem(
-                            value: "delete",
-                            child: Text("Delete"),
-                          ),
-                        ],
-
-                        onSelected: (value) async {
-                          if (value == "delete") {
-                            final lectureBox = Hive.box<Lecture>('lectures');
-
-                            for (final lecture in lectureBox.values) {
-                              if (lecture.moduleKey == box.keyAt(index)) {
-                                await lecture.delete();
-                              }
+                            if (lecture.attended) {
+                              presentHours += lecture.durationHours;
                             }
+                          }
 
-                            final confirm = await showDialog<bool>(
-                              context: context,
-                              builder: (_) => AlertDialog(
-                                title: const Text("Delete Module?"),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () {
-                                      Navigator.pop(context, false);
-                                    },
-                                    child: const Text("Cancel"),
+                          final percentage = totalHours == 0
+                              ? 0
+                              : (presentHours / totalHours) * 100;
+
+                          return Card(
+                            margin: const EdgeInsets.only(bottom: 12),
+
+                            child: ListTile(
+                              title: Text(
+                                module.moduleCode,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+
+                              subtitle: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+
+                                children: [
+                                  Text(module.moduleName),
+
+                                  const SizedBox(height: 4),
+
+                                  Text(
+                                    "Attendance: ${percentage.toStringAsFixed(1)}%",
                                   ),
 
-                                  ElevatedButton(
-                                    onPressed: () {
-                                      Navigator.pop(context, true);
-                                    },
-                                    child: const Text("Delete"),
+                                  Text(
+                                    "${presentHours.toStringAsFixed(1)} / "
+                                    "${totalHours.toStringAsFixed(1)} Hours",
                                   ),
                                 ],
                               ),
-                            );
 
-                            if (confirm == true) {
-                              await module.delete();
-
-                              setState(() {});
-                            }
-
-                            setState(() {});
-                          }
-
-                          if (value == "edit") {
-                            final codeController = TextEditingController(
-                              text: module.moduleCode,
-                            );
-
-                            final nameController = TextEditingController(
-                              text: module.moduleName,
-                            );
-
-                            showDialog(
-                              context: context,
-                              builder: (context) {
-                                return AlertDialog(
-                                  title: const Text("Edit Module"),
-
-                                  content: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      TextField(
-                                        controller: codeController,
-                                        decoration: const InputDecoration(
-                                          labelText: "Module Code",
-                                        ),
-                                      ),
-
-                                      TextField(
-                                        controller: nameController,
-                                        decoration: const InputDecoration(
-                                          labelText: "Module Name",
-                                        ),
-                                      ),
-                                    ],
+                              trailing: PopupMenuButton(
+                                itemBuilder: (context) => [
+                                  const PopupMenuItem(
+                                    value: "edit",
+                                    child: Text("Edit"),
                                   ),
 
-                                  actions: [
-                                    ElevatedButton(
-                                      onPressed: () async {
-                                        module.moduleCode = codeController.text;
+                                  const PopupMenuItem(
+                                    value: "delete",
+                                    child: Text("Delete"),
+                                  ),
+                                ],
 
-                                        module.moduleName = nameController.text;
+                                onSelected: (value) async {
+                                  if (value == "delete") {
+                                    final lectureBox = Hive.box<Lecture>(
+                                      'lectures',
+                                    );
 
-                                        await module.save();
+                                    for (final lecture in lectureBox.values) {
+                                      if (lecture.moduleKey ==
+                                          box.keyAt(index)) {
+                                        await lecture.delete();
+                                      }
+                                    }
 
-                                        if (!mounted) return;
+                                    final confirm = await showDialog<bool>(
+                                      context: context,
+                                      builder: (_) => AlertDialog(
+                                        title: const Text("Delete Module?"),
+                                        actions: [
+                                          TextButton(
+                                            onPressed: () {
+                                              Navigator.pop(context, false);
+                                            },
+                                            child: const Text("Cancel"),
+                                          ),
 
-                                        Navigator.pop(context);
+                                          ElevatedButton(
+                                            onPressed: () {
+                                              Navigator.pop(context, true);
+                                            },
+                                            child: const Text("Delete"),
+                                          ),
+                                        ],
+                                      ),
+                                    );
 
-                                        setState(() {});
+                                    if (confirm == true) {
+                                      await module.delete();
+
+                                      setState(() {});
+                                    }
+
+                                    setState(() {});
+                                  }
+
+                                  if (value == "edit") {
+                                    final codeController =
+                                        TextEditingController(
+                                          text: module.moduleCode,
+                                        );
+
+                                    final nameController =
+                                        TextEditingController(
+                                          text: module.moduleName,
+                                        );
+
+                                    showDialog(
+                                      context: context,
+                                      builder: (context) {
+                                        return AlertDialog(
+                                          title: const Text("Edit Module"),
+
+                                          content: Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              TextField(
+                                                controller: codeController,
+                                                decoration:
+                                                    const InputDecoration(
+                                                      labelText: "Module Code",
+                                                    ),
+                                              ),
+
+                                              TextField(
+                                                controller: nameController,
+                                                decoration:
+                                                    const InputDecoration(
+                                                      labelText: "Module Name",
+                                                    ),
+                                              ),
+                                            ],
+                                          ),
+
+                                          actions: [
+                                            ElevatedButton(
+                                              onPressed: () async {
+                                                module.moduleCode =
+                                                    codeController.text;
+
+                                                module.moduleName =
+                                                    nameController.text;
+
+                                                await module.save();
+
+                                                if (!mounted) return;
+
+                                                Navigator.pop(context);
+
+                                                setState(() {});
+                                              },
+
+                                              child: const Text("Save"),
+                                            ),
+                                          ],
+                                        );
                                       },
+                                    );
+                                  }
+                                },
+                              ),
 
-                                      child: const Text("Save"),
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+
+                                  MaterialPageRoute(
+                                    builder: (_) => ModulePage(
+                                      module: module,
+
+                                      moduleKey: box.keyAt(index) as int,
                                     ),
-                                  ],
+                                  ),
                                 );
                               },
-                            );
-                          }
+                            ),
+                          );
                         },
                       ),
-
-                      onTap: () {
-                        Navigator.push(
-                          context,
-
-                          MaterialPageRoute(
-                            builder: (_) => ModulePage(
-                              module: module,
-
-                              moduleKey: box.keyAt(index) as int,
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  );
-                },
               ),
+            ],
+          ),
+        ),
       ),
     );
   }

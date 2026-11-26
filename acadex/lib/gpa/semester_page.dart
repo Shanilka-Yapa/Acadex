@@ -4,6 +4,8 @@ import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'semester_model.dart';
 import 'gpa_module_model.dart';
 import 'grade_points.dart';
+import '../widgets/acadex_bottom_navigation_bar.dart';
+import '../widgets/home_back_button.dart';
 import '../widgets/page_background.dart';
 
 class SemesterPage extends StatefulWidget {
@@ -170,257 +172,303 @@ class _SemesterPageState extends State<SemesterPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text("Semester ${widget.semester.semesterNo}")),
-
       floatingActionButton: FloatingActionButton(
         onPressed: addModule,
 
         child: const Icon(Icons.add),
       ),
+      bottomNavigationBar: buildInnerPageBottomNavigationBar(context),
 
       body: PageBackground(
-        child: ValueListenableBuilder(
-          valueListenable: moduleBox.listenable(),
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: HomeBackButton(),
+              ),
+              Expanded(
+                child: ValueListenableBuilder(
+                  valueListenable: moduleBox.listenable(),
 
-          builder: (context, box, _) {
-            final modules = box.values
-                .where((m) => m.semesterKey == widget.semesterKey)
-                .toList();
+                  builder: (context, box, _) {
+                    final modules = box.values
+                        .where((m) => m.semesterKey == widget.semesterKey)
+                        .toList();
 
-            return Column(
-              children: [
-                Card(
-                  margin: const EdgeInsets.all(16),
-
-                  child: Padding(
-                    padding: const EdgeInsets.all(20),
-
-                    child: Column(
+                    return Column(
                       children: [
-                        const Text(
-                          "Semester GPA",
-                          style: TextStyle(fontSize: 18),
-                        ),
+                        Card(
+                          margin: const EdgeInsets.all(16),
 
-                        const SizedBox(height: 10),
+                          child: Padding(
+                            padding: const EdgeInsets.all(20),
 
-                        Text(
-                          calculateGpa().toStringAsFixed(2),
+                            child: Column(
+                              children: [
+                                const Text(
+                                  "Semester GPA",
+                                  style: TextStyle(fontSize: 18),
+                                ),
 
-                          style: const TextStyle(
-                            fontSize: 35,
-                            fontWeight: FontWeight.bold,
+                                const SizedBox(height: 10),
+
+                                Text(
+                                  calculateGpa().toStringAsFixed(2),
+
+                                  style: const TextStyle(
+                                    fontSize: 35,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-                ),
 
-                Expanded(
-                  child: modules.isEmpty
-                      ? const Center(child: Text("No modules added"))
-                      : ListView.builder(
-                          itemCount: modules.length,
+                        Expanded(
+                          child: modules.isEmpty
+                              ? const Center(child: Text("No modules added"))
+                              : ListView.builder(
+                                  itemCount: modules.length,
 
-                          itemBuilder: (context, index) {
-                            final module = modules[index];
+                                  itemBuilder: (context, index) {
+                                    final module = modules[index];
 
-                            return Card(
-                              margin: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 6,
-                              ),
+                                    return Card(
+                                      margin: const EdgeInsets.symmetric(
+                                        horizontal: 16,
+                                        vertical: 6,
+                                      ),
 
-                              child: ListTile(
-                                title: Text(module.moduleCode),
+                                      child: ListTile(
+                                        title: Text(module.moduleCode),
 
-                                subtitle: Text(
-                                  "${module.moduleName}\n"
-                                  "${module.credits} Credits | ${module.grade}",
-                                ),
+                                        subtitle: Text(
+                                          "${module.moduleName}\n"
+                                          "${module.credits} Credits | ${module.grade}",
+                                        ),
 
-                                trailing: PopupMenuButton<String>(
-                                  onSelected: (value) async {
-                                    if (value == "delete") {
-                                      await module.delete();
-                                      return;
-                                    }
+                                        trailing: PopupMenuButton<String>(
+                                          onSelected: (value) async {
+                                            if (value == "delete") {
+                                              await module.delete();
+                                              return;
+                                            }
 
-                                    if (value == "edit") {
-                                      final codeController =
-                                          TextEditingController(
-                                            text: module.moduleCode,
-                                          );
+                                            if (value == "edit") {
+                                              final codeController =
+                                                  TextEditingController(
+                                                    text: module.moduleCode,
+                                                  );
 
-                                      final nameController =
-                                          TextEditingController(
-                                            text: module.moduleName,
-                                          );
+                                              final nameController =
+                                                  TextEditingController(
+                                                    text: module.moduleName,
+                                                  );
 
-                                      final creditController =
-                                          TextEditingController(
-                                            text: module.credits.toString(),
-                                          );
+                                              final creditController =
+                                                  TextEditingController(
+                                                    text: module.credits
+                                                        .toString(),
+                                                  );
 
-                                      String grade = module.grade;
-                                      bool isGpa = module.isGpa;
+                                              String grade = module.grade;
+                                              bool isGpa = module.isGpa;
 
-                                      showDialog(
-                                        context: context,
-                                        builder: (context) {
-                                          return StatefulBuilder(
-                                            builder: (context, setDialogState) {
-                                              return AlertDialog(
-                                              title: const Text("Edit Module"),
-
-                                                content: SingleChildScrollView(
-                                                  child: Column(
-                                                    mainAxisSize:
-                                                        MainAxisSize.min,
-                                                    children: [
-                                                      TextField(
-                                                        controller:
-                                                            codeController,
-                                                        decoration:
-                                                            const InputDecoration(
-                                                              labelText:
-                                                                  "Module Code",
-                                                            ),
-                                                      ),
-
-                                                      TextField(
-                                                        controller:
-                                                            nameController,
-                                                        decoration:
-                                                            const InputDecoration(
-                                                              labelText:
-                                                                  "Module Name",
-                                                            ),
-                                                      ),
-
-                                                      TextField(
-                                                        controller:
-                                                            creditController,
-                                                        keyboardType:
-                                                            const TextInputType.numberWithOptions(
-                                                              decimal: true,
-                                                            ),
-                                                        decoration:
-                                                            const InputDecoration(
-                                                              labelText:
-                                                                  "Credits",
-                                                            ),
-                                                      ),
-
-                                                      DropdownButtonFormField<
-                                                        String
-                                                      >(
-                                                        value: grade,
-                                                        items: gradePoints.keys
-                                                            .map(
-                                                              (g) =>
-                                                                  DropdownMenuItem(
-                                                                    value: g,
-                                                                    child: Text(
-                                                                      g,
-                                                                    ),
-                                                                  ),
-                                                            )
-                                                            .toList(),
-                                                        onChanged: (value) {
-                                                          setDialogState(() {
-                                                            grade = value!;
-                                                          });
-                                                        },
-                                                        decoration:
-                                                            const InputDecoration(
-                                                              labelText: "Grade",
-                                                            ),
-                                                      ),
-
-                                                      SwitchListTile(
+                                              showDialog(
+                                                context: context,
+                                                builder: (context) {
+                                                  return StatefulBuilder(
+                                                    builder: (context, setDialogState) {
+                                                      return AlertDialog(
                                                         title: const Text(
-                                                          "Include in GPA",
+                                                          "Edit Module",
                                                         ),
-                                                        value: isGpa,
-                                                        onChanged: (value) {
-                                                          setDialogState(() {
-                                                            isGpa = value;
-                                                          });
-                                                        },
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
 
-                                                actions: [
-                                                  TextButton(
-                                                    onPressed: () {
-                                                      Navigator.pop(context);
+                                                        content: SingleChildScrollView(
+                                                          child: Column(
+                                                            mainAxisSize:
+                                                                MainAxisSize
+                                                                    .min,
+                                                            children: [
+                                                              TextField(
+                                                                controller:
+                                                                    codeController,
+                                                                decoration:
+                                                                    const InputDecoration(
+                                                                      labelText:
+                                                                          "Module Code",
+                                                                    ),
+                                                              ),
+
+                                                              TextField(
+                                                                controller:
+                                                                    nameController,
+                                                                decoration:
+                                                                    const InputDecoration(
+                                                                      labelText:
+                                                                          "Module Name",
+                                                                    ),
+                                                              ),
+
+                                                              TextField(
+                                                                controller:
+                                                                    creditController,
+                                                                keyboardType:
+                                                                    const TextInputType.numberWithOptions(
+                                                                      decimal:
+                                                                          true,
+                                                                    ),
+                                                                decoration:
+                                                                    const InputDecoration(
+                                                                      labelText:
+                                                                          "Credits",
+                                                                    ),
+                                                              ),
+
+                                                              DropdownButtonFormField<
+                                                                String
+                                                              >(
+                                                                value: grade,
+                                                                items: gradePoints
+                                                                    .keys
+                                                                    .map(
+                                                                      (
+                                                                        g,
+                                                                      ) => DropdownMenuItem(
+                                                                        value:
+                                                                            g,
+                                                                        child:
+                                                                            Text(
+                                                                              g,
+                                                                            ),
+                                                                      ),
+                                                                    )
+                                                                    .toList(),
+                                                                onChanged: (value) {
+                                                                  setDialogState(
+                                                                    () {
+                                                                      grade =
+                                                                          value!;
+                                                                    },
+                                                                  );
+                                                                },
+                                                                decoration:
+                                                                    const InputDecoration(
+                                                                      labelText:
+                                                                          "Grade",
+                                                                    ),
+                                                              ),
+
+                                                              SwitchListTile(
+                                                                title: const Text(
+                                                                  "Include in GPA",
+                                                                ),
+                                                                value: isGpa,
+                                                                onChanged: (value) {
+                                                                  setDialogState(
+                                                                    () {
+                                                                      isGpa =
+                                                                          value;
+                                                                    },
+                                                                  );
+                                                                },
+                                                              ),
+                                                            ],
+                                                          ),
+                                                        ),
+
+                                                        actions: [
+                                                          TextButton(
+                                                            onPressed: () {
+                                                              Navigator.pop(
+                                                                context,
+                                                              );
+                                                            },
+                                                            child: const Text(
+                                                              "Cancel",
+                                                            ),
+                                                          ),
+
+                                                          ElevatedButton(
+                                                            onPressed: () async {
+                                                              final credits =
+                                                                  double.tryParse(
+                                                                    creditController
+                                                                        .text,
+                                                                  );
+
+                                                              if (credits ==
+                                                                  null)
+                                                                return;
+
+                                                              module.moduleCode =
+                                                                  codeController
+                                                                      .text;
+
+                                                              module.moduleName =
+                                                                  nameController
+                                                                      .text;
+
+                                                              module.credits =
+                                                                  credits;
+
+                                                              module.grade =
+                                                                  grade;
+
+                                                              module.isGpa =
+                                                                  isGpa;
+
+                                                              await module
+                                                                  .save();
+
+                                                              if (!mounted)
+                                                                return;
+
+                                                              Navigator.pop(
+                                                                context,
+                                                              );
+
+                                                              setState(() {});
+                                                            },
+                                                            child: const Text(
+                                                              "Save",
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      );
                                                     },
-                                                    child: const Text("Cancel"),
-                                                  ),
-
-                                                  ElevatedButton(
-                                                    onPressed: () async {
-                                                      final credits =
-                                                          double.tryParse(
-                                                          creditController.text,
-                                                          );
-
-                                                    if (credits == null) return;
-
-                                                      module.moduleCode =
-                                                          codeController.text;
-
-                                                      module.moduleName =
-                                                          nameController.text;
-
-                                                      module.credits = credits;
-
-                                                      module.grade = grade;
-
-                                                      module.isGpa = isGpa;
-
-                                                      await module.save();
-
-                                                      if (!mounted) return;
-
-                                                      Navigator.pop(context);
-
-                                                      setState(() {});
-                                                    },
-                                                    child: const Text("Save"),
-                                                  ),
-                                                ],
+                                                  );
+                                                },
                                               );
-                                            },
-                                          );
-                                        },
-                                      );
-                                    }
-                                  },
+                                            }
+                                          },
 
-                                  itemBuilder: (_) => const [
-                                    PopupMenuItem(
-                                      value: "edit",
-                                      child: Text("Edit"),
-                                    ),
-                                    PopupMenuItem(
-                                      value: "delete",
-                                      child: Text("Delete"),
-                                    ),
-                                  ],
+                                          itemBuilder: (_) => const [
+                                            PopupMenuItem(
+                                              value: "edit",
+                                              child: Text("Edit"),
+                                            ),
+                                            PopupMenuItem(
+                                              value: "delete",
+                                              child: Text("Delete"),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  },
                                 ),
-                              ),
-                            );
-                          },
                         ),
+                      ],
+                    );
+                  },
                 ),
-              ],
-            );
-          },
+              ),
+            ],
+          ),
         ),
       ),
     );
