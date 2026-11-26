@@ -4,6 +4,7 @@ import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'dashboard/dashboard.dart';
 import 'profile/profile_model.dart';
 import 'profile/profile_page.dart';
+import 'welcomepage.dart';
 
 class AcadexApp extends StatelessWidget {
   const AcadexApp({super.key});
@@ -30,7 +31,7 @@ class AcadexApp extends StatelessWidget {
 
       themeMode: ThemeMode.system,
 
-      home: profileBox.isNotEmpty ? const DashboardPage() : const ProfilePage(),
+      home: const WelcomePage(),
     );
   }
 }

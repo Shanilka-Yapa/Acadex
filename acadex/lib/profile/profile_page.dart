@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
-import '../dashboard/dashboard.dart';
+import 'package:google_fonts/google_fonts.dart';
 
+import '../dashboard/dashboard.dart';
 import 'profile_model.dart';
 
 class ProfilePage extends StatefulWidget {
@@ -20,7 +21,7 @@ class _ProfilePageState extends State<ProfilePage> {
     super.dispose();
   }
 
- void saveProfile() async {
+  void saveProfile() async {
     final name = nameController.text.trim();
 
     if (name.isEmpty) return;
@@ -42,37 +43,95 @@ class _ProfilePageState extends State<ProfilePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Text(
-              "Welcome to Acadex 🎓",
-              style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
-            ),
-
-            const SizedBox(height: 40),
-
-            TextField(
-              controller: nameController,
-              decoration: const InputDecoration(
-                labelText: "Your name",
-                border: OutlineInputBorder(),
+      body: Stack(
+        children: [
+          // Background image
+          Container(
+            width: double.infinity,
+            height: double.infinity,
+            decoration: const BoxDecoration(
+              image: DecorationImage(
+                image: AssetImage('assets/images/background.png'),
+                fit: BoxFit.cover,
               ),
             ),
+          ),
 
-            const SizedBox(height: 20),
+          // Profile content
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.only(left: 24, right: 24, top: 180),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  // Welcome heading
+                  Text(
+                    "Welcome to Acadex 🎓",
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.poppins(
+                      fontSize: 28,
+                      fontWeight: FontWeight.bold,
+                      color: const Color(0xFF191970),
+                    ),
+                  ),
 
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: saveProfile,
-                child: const Text("Continue"),
+                  const SizedBox(height: 40),
+
+                  // Name input
+                  TextField(
+                    controller: nameController,
+                    style: GoogleFonts.poppins(color: const Color(0xFF191970)),
+                    decoration: InputDecoration(
+                      labelText: "Your name",
+                      labelStyle: const TextStyle(color: Color(0xFF5B7FA3)),
+                      filled: true,
+                      fillColor: Colors.white.withOpacity(0.85),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: const BorderSide(color: Color(0xFF5B7FA3)),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: const BorderSide(
+                          color: Color(0xFF191970),
+                          width: 2,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  // Continue button
+                  SizedBox(
+                    width: double.infinity,
+                    height: 52,
+                    child: ElevatedButton(
+                      onPressed: saveProfile,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF191970),
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      child: Text(
+                        "Continue",
+                        style: GoogleFonts.poppins(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

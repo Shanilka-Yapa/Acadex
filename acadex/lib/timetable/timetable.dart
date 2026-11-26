@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
+import '../widgets/page_background.dart';
 
 import 'timetable_model.dart';
 
@@ -714,112 +715,114 @@ class _TimetablePageState extends State<TimetablePage> {
               child: const Icon(Icons.add),
             ),
 
-      body: selectedSemester == null
-          ? Center(
-              child: ElevatedButton.icon(
-                onPressed: selectSemester,
-                icon: const Icon(Icons.school),
-                label: const Text('Select Semester'),
-              ),
-            )
-          : ValueListenableBuilder(
-              valueListenable: moduleBox.listenable(),
-              builder: (context, _, __) {
-                return Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              'Semester $selectedSemester',
-                              style: const TextStyle(
-                                fontSize: 24,
-                                fontWeight: FontWeight.bold,
+      body: PageBackground(
+        child: selectedSemester == null
+            ? Center(
+                child: ElevatedButton.icon(
+                  onPressed: selectSemester,
+                  icon: const Icon(Icons.school),
+                  label: const Text('Select Semester'),
+                ),
+              )
+            : ValueListenableBuilder(
+                valueListenable: moduleBox.listenable(),
+                builder: (context, _, __) {
+                  return Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                'Semester $selectedSemester',
+                                style: const TextStyle(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                             ),
-                          ),
-                          OutlinedButton.icon(
-                            onPressed: addModule,
-                            icon: const Icon(Icons.add),
-                            label: const Text('Module'),
-                          ),
-                        ],
+                            OutlinedButton.icon(
+                              onPressed: addModule,
+                              icon: const Icon(Icons.add),
+                              label: const Text('Module'),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
 
-                    if (modules.isNotEmpty)
+                      if (modules.isNotEmpty)
+                        SizedBox(
+                          height: 100,
+                          child: ListView.builder(
+                            scrollDirection: Axis.horizontal,
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            itemCount: modules.length,
+                            itemBuilder: (context, index) {
+                              return SizedBox(
+                                width: 180,
+                                child: moduleCard(modules[index]),
+                              );
+                            },
+                          ),
+                        ),
+
+                      const SizedBox(height: 8),
+
                       SizedBox(
-                        height: 100,
+                        height: 52,
                         child: ListView.builder(
                           scrollDirection: Axis.horizontal,
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          itemCount: modules.length,
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          itemCount: days.length,
                           itemBuilder: (context, index) {
-                            return SizedBox(
-                              width: 180,
-                              child: moduleCard(modules[index]),
+                            return Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                              child: ChoiceChip(
+                                label: Text(days[index]),
+                                selected: selectedDay == index,
+                                onSelected: (_) {
+                                  setState(() {
+                                    selectedDay = index;
+                                  });
+                                },
+                              ),
                             );
                           },
                         ),
                       ),
 
-                    const SizedBox(height: 8),
+                      const Divider(),
 
-                    SizedBox(
-                      height: 52,
-                      child: ListView.builder(
-                        scrollDirection: Axis.horizontal,
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        itemCount: days.length,
-                        itemBuilder: (context, index) {
-                          return Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 4),
-                            child: ChoiceChip(
-                              label: Text(days[index]),
-                              selected: selectedDay == index,
-                              onSelected: (_) {
-                                setState(() {
-                                  selectedDay = index;
-                                });
-                              },
-                            ),
-                          );
-                        },
-                      ),
-                    ),
+                      Expanded(
+                        child: slots.isEmpty
+                            ? Center(
+                                child: Text(
+                                  'No classes on '
+                                  '$selectedDayName',
+                                ),
+                              )
+                            : ListView.builder(
+                                padding: const EdgeInsets.all(16),
+                                itemCount: slots.length,
+                                itemBuilder: (context, index) {
+                                  final slot = slots[index];
 
-                    const Divider(),
+                                  final module = moduleBox.get(slot.moduleKey);
 
-                    Expanded(
-                      child: slots.isEmpty
-                          ? Center(
-                              child: Text(
-                                'No classes on '
-                                '$selectedDayName',
+                                  if (module == null) {
+                                    return const SizedBox();
+                                  }
+
+                                  return slotCard(slot, module);
+                                },
                               ),
-                            )
-                          : ListView.builder(
-                              padding: const EdgeInsets.all(16),
-                              itemCount: slots.length,
-                              itemBuilder: (context, index) {
-                                final slot = slots[index];
-
-                                final module = moduleBox.get(slot.moduleKey);
-
-                                if (module == null) {
-                                  return const SizedBox();
-                                }
-
-                                return slotCard(slot, module);
-                              },
-                            ),
-                    ),
-                  ],
-                );
-              },
-            ),
+                      ),
+                    ],
+                  );
+                },
+              ),
+      ),
     );
   }
 }
