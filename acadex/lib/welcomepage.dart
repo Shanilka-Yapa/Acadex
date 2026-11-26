@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 
-import 'dashboard/dashboard.dart';
+import 'navigation/main_navigation_page.dart';
 import 'profile/profile_model.dart';
 import 'profile/profile_page.dart';
 
@@ -17,7 +17,7 @@ class WelcomePage extends StatelessWidget {
         onTap: () {
           final profileBox = Hive.box<Profile>('profile');
           final page = profileBox.isNotEmpty
-              ? const DashboardPage()
+              ? const MainNavigationPage()
               : const ProfilePage();
 
           Navigator.of(context).pushReplacement(

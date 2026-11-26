@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import '../dashboard/dashboard.dart';
+import '../navigation/main_navigation_page.dart';
 import 'profile_model.dart';
 
 class ProfilePage extends StatefulWidget {
@@ -36,7 +36,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (_) => const DashboardPage()),
+      MaterialPageRoute(builder: (_) => const MainNavigationPage()),
     );
   }
 
