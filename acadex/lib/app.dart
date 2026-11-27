@@ -69,6 +69,33 @@ class AcadexApp extends StatelessWidget {
             ),
           ),
         ),
+        datePickerTheme: DatePickerThemeData(
+          backgroundColor: powderBlue,
+          headerBackgroundColor: midnightNavy,
+          headerForegroundColor: Colors.white,
+          dayForegroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? Colors.white
+                : midnightNavy,
+          ),
+          dayBackgroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? midnightNavy
+                : Colors.transparent,
+          ),
+          todayForegroundColor: const WidgetStatePropertyAll(midnightNavy),
+          todayBorder: const BorderSide(color: midnightNavy),
+          yearForegroundColor: const WidgetStatePropertyAll(midnightNavy),
+          cancelButtonStyle: TextButton.styleFrom(
+            foregroundColor: midnightNavy,
+          ),
+          confirmButtonStyle: TextButton.styleFrom(
+            foregroundColor: midnightNavy,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
+        ),
         timePickerTheme: const TimePickerThemeData(
           backgroundColor: midnightNavy,
           dialBackgroundColor: Color(0xFF102D5E),
@@ -94,6 +121,33 @@ class AcadexApp extends StatelessWidget {
         brightness: Brightness.dark,
         colorSchemeSeed: midnightNavy,
         useMaterial3: true,
+        datePickerTheme: DatePickerThemeData(
+          backgroundColor: powderBlue,
+          headerBackgroundColor: midnightNavy,
+          headerForegroundColor: Colors.white,
+          dayForegroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? Colors.white
+                : midnightNavy,
+          ),
+          dayBackgroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? midnightNavy
+                : Colors.transparent,
+          ),
+          todayForegroundColor: const WidgetStatePropertyAll(midnightNavy),
+          todayBorder: const BorderSide(color: midnightNavy),
+          yearForegroundColor: const WidgetStatePropertyAll(midnightNavy),
+          cancelButtonStyle: TextButton.styleFrom(
+            foregroundColor: midnightNavy,
+          ),
+          confirmButtonStyle: TextButton.styleFrom(
+            foregroundColor: midnightNavy,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
+        ),
         timePickerTheme: const TimePickerThemeData(
           backgroundColor: midnightNavy,
           dialBackgroundColor: Color(0xFF102D5E),

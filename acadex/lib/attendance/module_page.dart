@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 
+import '../app.dart';
 import 'lecture_model.dart';
 import 'attendance_module_model.dart';
 import '../widgets/acadex_bottom_navigation_bar.dart';
@@ -33,82 +35,109 @@ class _ModulePageState extends State<ModulePage> {
             return AcadexDialog(
               title: const Text("Add Lecture"),
 
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  ListTile(
-                    title: Text(
-                      selectedDate == null
-                          ? "Select Date"
-                          : selectedDate.toString().split(" ")[0],
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ListTile(
+                      title: Text(
+                        selectedDate == null
+                            ? "Select Date"
+                            : selectedDate.toString().split(" ")[0],
+                        style: const TextStyle(
+                          color: AcadexApp.midnightNavy,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      trailing: const Icon(
+                        Icons.calendar_today,
+                        color: AcadexApp.midnightNavy,
+                      ),
+                      onTap: () async {
+                        final date = await showDatePicker(
+                          context: context,
+                          firstDate: DateTime(2020),
+                          lastDate: DateTime(2035),
+                          initialDate: DateTime.now(),
+                        );
+
+                        if (date != null) {
+                          setDialogState(() {
+                            selectedDate = date;
+                          });
+                        }
+                      },
                     ),
-                    trailing: const Icon(Icons.calendar_today),
-                    onTap: () async {
-                      final date = await showDatePicker(
-                        context: context,
-                        firstDate: DateTime(2020),
-                        lastDate: DateTime(2035),
-                        initialDate: DateTime.now(),
-                      );
 
-                      if (date != null) {
-                        setDialogState(() {
-                          selectedDate = date;
-                        });
-                      }
-                    },
-                  ),
+                    ListTile(
+                      title: Text(
+                        startTime == null
+                            ? "Start Time"
+                            : startTime!.format(context),
+                        style: const TextStyle(
+                          color: AcadexApp.midnightNavy,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      trailing: const Icon(
+                        Icons.access_time,
+                        color: AcadexApp.midnightNavy,
+                      ),
+                      onTap: () async {
+                        final time = await showTimePicker(
+                          context: context,
+                          initialTime: TimeOfDay.now(),
+                        );
 
-                  ListTile(
-                    title: Text(
-                      startTime == null
-                          ? "Start Time"
-                          : startTime!.format(context),
+                        if (time != null) {
+                          setDialogState(() {
+                            startTime = time;
+                          });
+                        }
+                      },
                     ),
-                    trailing: const Icon(Icons.access_time),
-                    onTap: () async {
-                      final time = await showTimePicker(
-                        context: context,
-                        initialTime: TimeOfDay.now(),
-                      );
 
-                      if (time != null) {
-                        setDialogState(() {
-                          startTime = time;
-                        });
-                      }
-                    },
-                  ),
+                    ListTile(
+                      title: Text(
+                        endTime == null ? "End Time" : endTime!.format(context),
+                        style: const TextStyle(
+                          color: AcadexApp.midnightNavy,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      trailing: const Icon(
+                        Icons.access_time,
+                        color: AcadexApp.midnightNavy,
+                      ),
+                      onTap: () async {
+                        final time = await showTimePicker(
+                          context: context,
+                          initialTime: TimeOfDay.now(),
+                        );
 
-                  ListTile(
-                    title: Text(
-                      endTime == null ? "End Time" : endTime!.format(context),
+                        if (time != null) {
+                          setDialogState(() {
+                            endTime = time;
+                          });
+                        }
+                      },
                     ),
-                    trailing: const Icon(Icons.access_time),
-                    onTap: () async {
-                      final time = await showTimePicker(
-                        context: context,
-                        initialTime: TimeOfDay.now(),
-                      );
 
-                      if (time != null) {
+                    SwitchListTile(
+                      title: const Text(
+                        "Attended",
+                        style: TextStyle(color: Colors.white),
+                      ),
+                      value: attended,
+                      activeThumbColor: AcadexApp.powderBlue,
+                      onChanged: (value) {
                         setDialogState(() {
-                          endTime = time;
+                          attended = value;
                         });
-                      }
-                    },
-                  ),
-
-                  SwitchListTile(
-                    title: const Text("Attended"),
-                    value: attended,
-                    onChanged: (value) {
-                      setDialogState(() {
-                        attended = value;
-                      });
-                    },
-                  ),
-                ],
+                      },
+                    ),
+                  ],
+                ),
               ),
 
               actions: [
@@ -124,6 +153,11 @@ class _ModulePageState extends State<ModulePage> {
                     if (selectedDate == null ||
                         startTime == null ||
                         endTime == null) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text("Select a date and both times"),
+                        ),
+                      );
                       return;
                     }
 
@@ -216,27 +250,64 @@ class _ModulePageState extends State<ModulePage> {
                       children: [
                         Padding(
                           padding: const EdgeInsets.all(16),
-                          child: Card(
+                          child: Material(
+                            color: AcadexApp.powderBlue.withValues(alpha: 0.85),
+                            borderRadius: BorderRadius.circular(20),
                             child: Padding(
-                              padding: const EdgeInsets.all(16),
-                              child: Column(
+                              padding: const EdgeInsets.all(18),
+                              child: Row(
                                 children: [
-                                  Text(
-                                    "${attendance.toStringAsFixed(2)}%",
-                                    style: const TextStyle(
-                                      fontSize: 34,
-                                      fontWeight: FontWeight.bold,
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          "Attendance :",
+                                          style: GoogleFonts.poppins(
+                                            color: AcadexApp.midnightNavy,
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                        Text(
+                                          "${attendance.toStringAsFixed(2)}%",
+                                          style: GoogleFonts.poppins(
+                                            color: AcadexApp.midnightNavy,
+                                            fontSize: 34,
+                                            fontWeight: FontWeight.w700,
+                                            height: 1.15,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 8),
+                                        Text(
+                                          "Present Hours : ${presentHours.toStringAsFixed(1)}",
+                                          style: GoogleFonts.poppins(
+                                            color: AcadexApp.midnightNavy,
+                                            fontSize: 13,
+                                          ),
+                                        ),
+                                        Text(
+                                          "Absent Hours : ${absentHours.toStringAsFixed(1)}",
+                                          style: GoogleFonts.poppins(
+                                            color: AcadexApp.midnightNavy,
+                                            fontSize: 13,
+                                          ),
+                                        ),
+                                        Text(
+                                          "Total Hours : ${totalHours.toStringAsFixed(1)}",
+                                          style: GoogleFonts.poppins(
+                                            color: AcadexApp.midnightNavy,
+                                            fontSize: 13,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
-                                  const SizedBox(height: 12),
-                                  Text(
-                                    "Present Hours : ${presentHours.toStringAsFixed(1)}",
-                                  ),
-                                  Text(
-                                    "Absent Hours : ${absentHours.toStringAsFixed(1)}",
-                                  ),
-                                  Text(
-                                    "Total Hours : ${totalHours.toStringAsFixed(1)}",
+                                  const Icon(
+                                    Icons.fact_check_rounded,
+                                    color: AcadexApp.midnightNavy,
+                                    size: 44,
                                   ),
                                 ],
                               ),
@@ -253,28 +324,60 @@ class _ModulePageState extends State<ModulePage> {
                                     final lecture = lectures[index];
 
                                     return Card(
+                                      color: AcadexApp.midnightNavy,
+                                      surfaceTintColor: Colors.transparent,
                                       margin: const EdgeInsets.symmetric(
                                         horizontal: 16,
                                         vertical: 6,
                                       ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(22),
+                                      ),
                                       child: ListTile(
                                         title: Text(
                                           lecture.date.toString().split(" ")[0],
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontWeight: FontWeight.w700,
+                                          ),
                                         ),
                                         subtitle: Text(
                                           "${lecture.startTime.hour.toString().padLeft(2, '0')}:${lecture.startTime.minute.toString().padLeft(2, '0')} - "
                                           "${lecture.endTime.hour.toString().padLeft(2, '0')}:${lecture.endTime.minute.toString().padLeft(2, '0')}",
+                                          style: const TextStyle(
+                                            color: Colors.white70,
+                                          ),
                                         ),
                                         trailing: PopupMenuButton(
+                                          icon: const Icon(
+                                            Icons.more_vert,
+                                            color: Colors.white,
+                                          ),
+                                          color: AcadexApp.midnightNavy,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              16,
+                                            ),
+                                          ),
                                           itemBuilder: (context) => [
                                             const PopupMenuItem(
                                               value: "edit",
-                                              child: Text("Edit"),
+                                              child: Text(
+                                                "Edit",
+                                                style: TextStyle(
+                                                  color: Colors.white,
+                                                ),
+                                              ),
                                             ),
 
                                             const PopupMenuItem(
                                               value: "delete",
-                                              child: Text("Delete"),
+                                              child: Text(
+                                                "Delete",
+                                                style: TextStyle(
+                                                  color: Colors.white,
+                                                ),
+                                              ),
                                             ),
                                           ],
 

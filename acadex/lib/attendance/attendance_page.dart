@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 
+import '../app.dart';
 import 'attendance_module_model.dart';
 import 'lecture_model.dart';
 import 'module_page.dart';
@@ -31,9 +33,7 @@ class _AttendancePageState extends State<AttendancePage> {
 
     final timetableModules = timetableBox.values.toList();
 
-    TimetableModule? selectedModule = timetableModules.isNotEmpty
-        ? timetableModules.first
-        : null;
+    TimetableModule? selectedModule;
 
     bool otherModule = timetableModules.isEmpty;
 
@@ -51,25 +51,67 @@ class _AttendancePageState extends State<AttendancePage> {
                   children: [
                     if (timetableModules.isNotEmpty)
                       DropdownButtonFormField<String>(
-                        value: otherModule
+                        initialValue: otherModule
                             ? "other"
-                            : selectedModule!.key.toString(),
-
+                            : selectedModule?.key.toString(),
+                        isExpanded: true,
+                        dropdownColor: AcadexApp.midnightNavy,
+                        style: const TextStyle(
+                          color: AcadexApp.midnightNavy,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        hint: const Text(
+                          "Select Module",
+                          style: TextStyle(color: Color(0xFF9AA4B2)),
+                        ),
+                        selectedItemBuilder: (context) => [
+                          ...timetableModules.map(
+                            (module) => Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                "${module.code} - ${module.name}",
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: AcadexApp.midnightNavy,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              "Other",
+                              style: TextStyle(
+                                color: AcadexApp.midnightNavy,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
                         decoration: const InputDecoration(
-                          labelText: "Select Module",
+                          hintText: "Select Module",
+                          hintStyle: TextStyle(color: Color(0xFF9AA4B2)),
                         ),
 
                         items: [
                           ...timetableModules.map((module) {
                             return DropdownMenuItem<String>(
                               value: module.key.toString(),
-                              child: Text("${module.code} - ${module.name}"),
+                              child: Text(
+                                "${module.code} - ${module.name}",
+                                style: const TextStyle(color: Colors.white),
+                              ),
                             );
                           }),
 
                           const DropdownMenuItem<String>(
                             value: "other",
-                            child: Text("Other"),
+                            child: Text(
+                              "Other",
+                              style: TextStyle(color: Colors.white),
+                            ),
                           ),
                         ],
 
@@ -98,8 +140,10 @@ class _AttendancePageState extends State<AttendancePage> {
                     if (otherModule) ...[
                       TextField(
                         controller: codeController,
+                        style: const TextStyle(color: AcadexApp.midnightNavy),
                         decoration: const InputDecoration(
-                          labelText: "Module Code",
+                          hintText: "Module Code",
+                          hintStyle: TextStyle(color: Color(0xFF9AA4B2)),
                         ),
                       ),
 
@@ -107,8 +151,10 @@ class _AttendancePageState extends State<AttendancePage> {
 
                       TextField(
                         controller: nameController,
+                        style: const TextStyle(color: AcadexApp.midnightNavy),
                         decoration: const InputDecoration(
-                          labelText: "Module Name",
+                          hintText: "Module Name",
+                          hintStyle: TextStyle(color: Color(0xFF9AA4B2)),
                         ),
                       ),
                     ],
@@ -132,9 +178,22 @@ class _AttendancePageState extends State<AttendancePage> {
                       name = nameController.text.trim();
 
                       if (code.isEmpty || name.isEmpty) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text("Enter a module code and name"),
+                          ),
+                        );
                         return;
                       }
                     } else {
+                      if (selectedModule == null) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text("Select a module or choose Other"),
+                          ),
+                        );
+                        return;
+                      }
                       code = selectedModule!.code;
                       name = selectedModule!.name;
                     }
@@ -211,172 +270,229 @@ class _AttendancePageState extends State<AttendancePage> {
                               ? 0
                               : (presentHours / totalHours) * 100;
 
-                          return Card(
-                            margin: const EdgeInsets.only(bottom: 12),
-
-                            child: ListTile(
-                              title: Text(
-                                module.moduleCode,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: Material(
+                              color: AcadexApp.powderBlue.withValues(
+                                alpha: 0.85,
+                              ),
+                              borderRadius: BorderRadius.circular(20),
+                              child: ListTile(
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(20),
                                 ),
-                              ),
-
-                              subtitle: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-
-                                children: [
-                                  Text(module.moduleName),
-
-                                  const SizedBox(height: 4),
-
-                                  Text(
-                                    "Attendance: ${percentage.toStringAsFixed(1)}%",
+                                title: Text(
+                                  module.moduleCode,
+                                  style: GoogleFonts.poppins(
+                                    color: AcadexApp.midnightNavy,
+                                    fontWeight: FontWeight.w700,
                                   ),
+                                ),
 
-                                  Text(
-                                    "${presentHours.toStringAsFixed(1)} / "
-                                    "${totalHours.toStringAsFixed(1)} Hours",
-                                  ),
-                                ],
-                              ),
+                                subtitle: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
 
-                              trailing: PopupMenuButton(
-                                itemBuilder: (context) => [
-                                  const PopupMenuItem(
-                                    value: "edit",
-                                    child: Text("Edit"),
-                                  ),
-
-                                  const PopupMenuItem(
-                                    value: "delete",
-                                    child: Text("Delete"),
-                                  ),
-                                ],
-
-                                onSelected: (value) async {
-                                  if (value == "delete") {
-                                    final lectureBox = Hive.box<Lecture>(
-                                      'lectures',
-                                    );
-
-                                    for (final lecture in lectureBox.values) {
-                                      if (lecture.moduleKey ==
-                                          box.keyAt(index)) {
-                                        await lecture.delete();
-                                      }
-                                    }
-
-                                    final confirm = await showDialog<bool>(
-                                      context: context,
-                                      builder: (_) => AcadexDialog(
-                                        title: const Text("Delete Module?"),
-                                        actions: [
-                                          TextButton(
-                                            onPressed: () {
-                                              Navigator.pop(context, false);
-                                            },
-                                            child: const Text("Cancel"),
-                                          ),
-
-                                          ElevatedButton(
-                                            onPressed: () {
-                                              Navigator.pop(context, true);
-                                            },
-                                            child: const Text("Delete"),
-                                          ),
-                                        ],
+                                  children: [
+                                    Text(
+                                      module.moduleName,
+                                      style: GoogleFonts.poppins(
+                                        color: AcadexApp.midnightNavy,
                                       ),
-                                    );
+                                    ),
 
-                                    if (confirm == true) {
-                                      await module.delete();
+                                    const SizedBox(height: 4),
+
+                                    Text(
+                                      "Attendance: ${percentage.toStringAsFixed(1)}%",
+                                      style: GoogleFonts.poppins(
+                                        color: AcadexApp.midnightNavy,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+
+                                    Text(
+                                      "${presentHours.toStringAsFixed(1)} / "
+                                      "${totalHours.toStringAsFixed(1)} Hours",
+                                      style: GoogleFonts.poppins(
+                                        color: AcadexApp.midnightNavy,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+
+                                trailing: PopupMenuButton(
+                                  icon: const Icon(
+                                    Icons.more_vert,
+                                    color: AcadexApp.midnightNavy,
+                                  ),
+                                  color: AcadexApp.midnightNavy,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(16),
+                                  ),
+                                  itemBuilder: (context) => [
+                                    const PopupMenuItem(
+                                      value: "edit",
+                                      child: Text(
+                                        "Edit",
+                                        style: TextStyle(color: Colors.white),
+                                      ),
+                                    ),
+
+                                    const PopupMenuItem(
+                                      value: "delete",
+                                      child: Text(
+                                        "Delete",
+                                        style: TextStyle(color: Colors.white),
+                                      ),
+                                    ),
+                                  ],
+
+                                  onSelected: (value) async {
+                                    if (value == "delete") {
+                                      final lectureBox = Hive.box<Lecture>(
+                                        'lectures',
+                                      );
+
+                                      for (final lecture in lectureBox.values) {
+                                        if (lecture.moduleKey ==
+                                            box.keyAt(index)) {
+                                          await lecture.delete();
+                                        }
+                                      }
+
+                                      final confirm = await showDialog<bool>(
+                                        context: context,
+                                        builder: (_) => AcadexDialog(
+                                          title: const Text("Delete Module?"),
+                                          actions: [
+                                            TextButton(
+                                              onPressed: () {
+                                                Navigator.pop(context, false);
+                                              },
+                                              child: const Text("Cancel"),
+                                            ),
+
+                                            ElevatedButton(
+                                              onPressed: () {
+                                                Navigator.pop(context, true);
+                                              },
+                                              child: const Text("Delete"),
+                                            ),
+                                          ],
+                                        ),
+                                      );
+
+                                      if (confirm == true) {
+                                        await module.delete();
+
+                                        setState(() {});
+                                      }
 
                                       setState(() {});
                                     }
 
-                                    setState(() {});
-                                  }
+                                    if (value == "edit") {
+                                      final codeController =
+                                          TextEditingController(
+                                            text: module.moduleCode,
+                                          );
 
-                                  if (value == "edit") {
-                                    final codeController =
-                                        TextEditingController(
-                                          text: module.moduleCode,
-                                        );
+                                      final nameController =
+                                          TextEditingController(
+                                            text: module.moduleName,
+                                          );
 
-                                    final nameController =
-                                        TextEditingController(
-                                          text: module.moduleName,
-                                        );
+                                      showDialog(
+                                        context: context,
+                                        builder: (context) {
+                                          return AcadexDialog(
+                                            title: const Text("Edit Module"),
 
-                                    showDialog(
-                                      context: context,
-                                      builder: (context) {
-                                        return AcadexDialog(
-                                          title: const Text("Edit Module"),
-
-                                          content: Column(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              TextField(
-                                                controller: codeController,
-                                                decoration:
-                                                    const InputDecoration(
-                                                      labelText: "Module Code",
+                                            content: SingleChildScrollView(
+                                              child: Column(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  TextField(
+                                                    controller: codeController,
+                                                    style: const TextStyle(
+                                                      color: AcadexApp
+                                                          .midnightNavy,
                                                     ),
+                                                    decoration:
+                                                        const InputDecoration(
+                                                          hintText:
+                                                              "Module Code",
+                                                          hintStyle: TextStyle(
+                                                            color: Color(
+                                                              0xFF9AA4B2,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                  ),
+                                                  const SizedBox(height: 12),
+                                                  TextField(
+                                                    controller: nameController,
+                                                    style: const TextStyle(
+                                                      color: AcadexApp
+                                                          .midnightNavy,
+                                                    ),
+                                                    decoration:
+                                                        const InputDecoration(
+                                                          hintText:
+                                                              "Module Name",
+                                                          hintStyle: TextStyle(
+                                                            color: Color(
+                                                              0xFF9AA4B2,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                  ),
+                                                ],
                                               ),
+                                            ),
 
-                                              TextField(
-                                                controller: nameController,
-                                                decoration:
-                                                    const InputDecoration(
-                                                      labelText: "Module Name",
-                                                    ),
+                                            actions: [
+                                              ElevatedButton(
+                                                onPressed: () async {
+                                                  module.moduleCode =
+                                                      codeController.text;
+
+                                                  module.moduleName =
+                                                      nameController.text;
+
+                                                  await module.save();
+
+                                                  if (!mounted) return;
+
+                                                  Navigator.pop(context);
+
+                                                  setState(() {});
+                                                },
+
+                                                child: const Text("Save"),
                                               ),
                                             ],
-                                          ),
+                                          );
+                                        },
+                                      );
+                                    }
+                                  },
+                                ),
 
-                                          actions: [
-                                            ElevatedButton(
-                                              onPressed: () async {
-                                                module.moduleCode =
-                                                    codeController.text;
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
 
-                                                module.moduleName =
-                                                    nameController.text;
+                                    MaterialPageRoute(
+                                      builder: (_) => ModulePage(
+                                        module: module,
 
-                                                await module.save();
-
-                                                if (!mounted) return;
-
-                                                Navigator.pop(context);
-
-                                                setState(() {});
-                                              },
-
-                                              child: const Text("Save"),
-                                            ),
-                                          ],
-                                        );
-                                      },
-                                    );
-                                  }
+                                        moduleKey: box.keyAt(index) as int,
+                                      ),
+                                    ),
+                                  );
                                 },
                               ),
-
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-
-                                  MaterialPageRoute(
-                                    builder: (_) => ModulePage(
-                                      module: module,
-
-                                      moduleKey: box.keyAt(index) as int,
-                                    ),
-                                  ),
-                                );
-                              },
                             ),
                           );
                         },
