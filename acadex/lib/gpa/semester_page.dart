@@ -5,6 +5,7 @@ import 'semester_model.dart';
 import 'gpa_module_model.dart';
 import 'grade_points.dart';
 import '../widgets/acadex_bottom_navigation_bar.dart';
+import '../widgets/acadex_dialog.dart';
 import '../widgets/home_back_button.dart';
 import '../widgets/page_background.dart';
 
@@ -38,7 +39,7 @@ class _SemesterPageState extends State<SemesterPage> {
       builder: (context) {
         return StatefulBuilder(
           builder: (context, setDialogState) {
-            return AlertDialog(
+            return AcadexDialog(
               title: const Text("Add Module"),
 
               content: SingleChildScrollView(
@@ -282,7 +283,7 @@ class _SemesterPageState extends State<SemesterPage> {
                                                 builder: (context) {
                                                   return StatefulBuilder(
                                                     builder: (context, setDialogState) {
-                                                      return AlertDialog(
+                                                      return AcadexDialog(
                                                         title: const Text(
                                                           "Edit Module",
                                                         ),

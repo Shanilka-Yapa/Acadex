@@ -66,7 +66,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 children: [
                   // Welcome heading
                   Text(
-                    "Welcome to Acadex 🎓",
+                    "Welcome to Acadex",
                     textAlign: TextAlign.center,
                     style: GoogleFonts.poppins(
                       fontSize: 28,

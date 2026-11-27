@@ -5,6 +5,7 @@ import '../app.dart';
 import 'assignment_model.dart';
 import '../timetable/timetable_model.dart';
 import '../widgets/acadex_bottom_navigation_bar.dart';
+import '../widgets/acadex_dialog.dart';
 import '../widgets/home_back_button.dart';
 import '../widgets/page_background.dart';
 
@@ -96,7 +97,7 @@ class _AssignmentPageState extends State<AssignmentPage> {
       builder: (_) {
         return StatefulBuilder(
           builder: (context, setDialogState) {
-            return AlertDialog(
+            return AcadexDialog(
               title: const Text('Add Assignment'),
 
               content: SizedBox(
@@ -492,7 +493,7 @@ class _AssignmentPageState extends State<AssignmentPage> {
       builder: (_) {
         return StatefulBuilder(
           builder: (context, setDialogState) {
-            return AlertDialog(
+            return AcadexDialog(
               title: const Text('Edit Assignment'),
 
               content: SizedBox(
@@ -957,7 +958,7 @@ class _AssignmentPageState extends State<AssignmentPage> {
         onTap: () {
           showDialog(
             context: context,
-            builder: (_) => AlertDialog(
+            builder: (_) => AcadexDialog(
               title: Text(
                 assignment.title,
                 style: const TextStyle(

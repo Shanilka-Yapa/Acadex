@@ -32,12 +32,87 @@ class AcadexApp extends StatelessWidget {
         brightness: Brightness.light,
         colorSchemeSeed: midnightNavy,
         useMaterial3: true,
+        dialogTheme: const DialogThemeData(
+          backgroundColor: midnightNavy,
+          surfaceTintColor: Colors.transparent,
+          titleTextStyle: TextStyle(
+            color: Colors.white,
+            fontSize: 28,
+            fontWeight: FontWeight.w800,
+          ),
+          contentTextStyle: TextStyle(color: Colors.white, fontSize: 16),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(36)),
+          ),
+        ),
+        elevatedButtonTheme: ElevatedButtonThemeData(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: powderBlue,
+            foregroundColor: midnightNavy,
+            minimumSize: const Size(132, 48),
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            textStyle: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(24),
+            ),
+          ),
+        ),
+        textButtonTheme: TextButtonThemeData(
+          style: TextButton.styleFrom(
+            foregroundColor: powderBlue,
+            textStyle: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+        timePickerTheme: const TimePickerThemeData(
+          backgroundColor: midnightNavy,
+          dialBackgroundColor: Color(0xFF102D5E),
+          dialHandColor: powderBlue,
+          dialTextColor: Colors.white,
+          hourMinuteColor: Color(0xFF102D5E),
+          hourMinuteTextColor: Colors.white,
+          dayPeriodColor: Color(0xFF102D5E),
+          dayPeriodTextColor: Colors.white,
+          entryModeIconColor: Colors.white,
+          helpTextStyle: TextStyle(color: Colors.white),
+          cancelButtonStyle: ButtonStyle(
+            foregroundColor: WidgetStatePropertyAll(Colors.white),
+          ),
+          confirmButtonStyle: ButtonStyle(
+            backgroundColor: WidgetStatePropertyAll(powderBlue),
+            foregroundColor: WidgetStatePropertyAll(midnightNavy),
+          ),
+        ),
       ),
 
       darkTheme: ThemeData(
         brightness: Brightness.dark,
         colorSchemeSeed: midnightNavy,
         useMaterial3: true,
+        timePickerTheme: const TimePickerThemeData(
+          backgroundColor: midnightNavy,
+          dialBackgroundColor: Color(0xFF102D5E),
+          dialHandColor: powderBlue,
+          dialTextColor: Colors.white,
+          hourMinuteColor: Color(0xFF102D5E),
+          hourMinuteTextColor: Colors.white,
+          dayPeriodColor: Color(0xFF102D5E),
+          dayPeriodTextColor: Colors.white,
+          entryModeIconColor: Colors.white,
+          helpTextStyle: TextStyle(color: Colors.white),
+          cancelButtonStyle: ButtonStyle(
+            foregroundColor: WidgetStatePropertyAll(Colors.white),
+          ),
+          confirmButtonStyle: ButtonStyle(
+            backgroundColor: WidgetStatePropertyAll(powderBlue),
+            foregroundColor: WidgetStatePropertyAll(midnightNavy),
+          ),
+        ),
       ),
 
       themeMode: ThemeMode.system,

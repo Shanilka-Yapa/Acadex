@@ -6,6 +6,7 @@ import 'gpa_module_model.dart';
 import 'grade_points.dart';
 import 'semester_page.dart';
 import '../widgets/acadex_bottom_navigation_bar.dart';
+import '../widgets/acadex_dialog.dart';
 import '../widgets/home_back_button.dart';
 import '../widgets/page_background.dart';
 
@@ -23,7 +24,7 @@ class _GpaPageState extends State<GpaPage> {
 
     showDialog(
       context: context,
-      builder: (_) => AlertDialog(
+      builder: (_) => AcadexDialog(
         title: const Text("Add Semester"),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -210,7 +211,7 @@ class _GpaPageState extends State<GpaPage> {
 
                                     showDialog(
                                       context: context,
-                                      builder: (_) => AlertDialog(
+                                      builder: (_) => AcadexDialog(
                                         title: const Text("Edit Semester"),
                                         content: Column(
                                           mainAxisSize: MainAxisSize.min,

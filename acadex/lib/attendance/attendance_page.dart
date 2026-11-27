@@ -6,6 +6,7 @@ import 'lecture_model.dart';
 import 'module_page.dart';
 import '../timetable/timetable_model.dart';
 import '../widgets/acadex_bottom_navigation_bar.dart';
+import '../widgets/acadex_dialog.dart';
 import '../widgets/home_back_button.dart';
 import '../widgets/page_background.dart';
 
@@ -41,7 +42,7 @@ class _AttendancePageState extends State<AttendancePage> {
       builder: (context) {
         return StatefulBuilder(
           builder: (context, setDialogState) {
-            return AlertDialog(
+            return AcadexDialog(
               title: const Text("Add Module"),
 
               content: SingleChildScrollView(
@@ -268,7 +269,7 @@ class _AttendancePageState extends State<AttendancePage> {
 
                                     final confirm = await showDialog<bool>(
                                       context: context,
-                                      builder: (_) => AlertDialog(
+                                      builder: (_) => AcadexDialog(
                                         title: const Text("Delete Module?"),
                                         actions: [
                                           TextButton(
@@ -311,7 +312,7 @@ class _AttendancePageState extends State<AttendancePage> {
                                     showDialog(
                                       context: context,
                                       builder: (context) {
-                                        return AlertDialog(
+                                        return AcadexDialog(
                                           title: const Text("Edit Module"),
 
                                           content: Column(
