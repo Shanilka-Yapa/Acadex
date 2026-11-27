@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 
+import '../app.dart';
 import 'semester_model.dart';
 import 'gpa_module_model.dart';
 import 'grade_points.dart';
@@ -31,7 +33,7 @@ class _SemesterPageState extends State<SemesterPage> {
     final nameController = TextEditingController();
     final creditController = TextEditingController();
 
-    String grade = "A";
+    String? grade;
     bool isGpa = true;
 
     showDialog(
@@ -49,47 +51,86 @@ class _SemesterPageState extends State<SemesterPage> {
                   children: [
                     TextField(
                       controller: codeController,
+                      style: const TextStyle(color: AcadexApp.midnightNavy),
                       decoration: const InputDecoration(
-                        labelText: "Module Code",
+                        hintText: "Module Code",
+                        hintStyle: TextStyle(color: Color(0xFF9AA4B2)),
                       ),
                     ),
-
+                    const SizedBox(height: 12),
                     TextField(
                       controller: nameController,
+                      style: const TextStyle(color: AcadexApp.midnightNavy),
                       decoration: const InputDecoration(
-                        labelText: "Module Name",
+                        hintText: "Module Name",
+                        hintStyle: TextStyle(color: Color(0xFF9AA4B2)),
                       ),
                     ),
-
+                    const SizedBox(height: 12),
                     TextField(
                       controller: creditController,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(labelText: "Credits"),
+                      style: const TextStyle(color: AcadexApp.midnightNavy),
+                      decoration: const InputDecoration(
+                        hintText: "Credits",
+                        hintStyle: TextStyle(color: Color(0xFF9AA4B2)),
+                      ),
                     ),
-
-                    DropdownButtonFormField(
-                      value: grade,
-
-                      items: gradePoints.keys
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<String>(
+                      initialValue: grade,
+                      isExpanded: true,
+                      dropdownColor: AcadexApp.midnightNavy,
+                      style: const TextStyle(
+                        color: AcadexApp.midnightNavy,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      hint: const Text(
+                        "Select grade",
+                        style: TextStyle(color: Color(0xFF9AA4B2)),
+                      ),
+                      selectedItemBuilder: (context) => gradePoints.keys
                           .map(
-                            (e) => DropdownMenuItem(value: e, child: Text(e)),
+                            (value) => Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                value,
+                                style: const TextStyle(
+                                  color: AcadexApp.midnightNavy,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
                           )
                           .toList(),
-
+                      items: gradePoints.keys
+                          .map(
+                            (value) => DropdownMenuItem(
+                              value: value,
+                              child: Text(
+                                value,
+                                style: const TextStyle(color: Colors.white),
+                              ),
+                            ),
+                          )
+                          .toList(),
                       onChanged: (value) {
+                        if (value == null) return;
                         setDialogState(() {
-                          grade = value!;
+                          grade = value;
                         });
                       },
-
-                      decoration: const InputDecoration(labelText: "Grade"),
+                      decoration: const InputDecoration(),
                     ),
-
+                    const SizedBox(height: 8),
                     SwitchListTile(
-                      title: const Text("Include in GPA"),
-
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text(
+                        "Include in GPA",
+                        style: TextStyle(color: Colors.white),
+                      ),
                       value: isGpa,
-
+                      activeThumbColor: AcadexApp.powderBlue,
                       onChanged: (value) {
                         setDialogState(() {
                           isGpa = value;
@@ -115,7 +156,15 @@ class _SemesterPageState extends State<SemesterPage> {
 
                     if (codeController.text.isEmpty ||
                         nameController.text.isEmpty ||
-                        credits == null) {
+                        credits == null ||
+                        grade == null) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            "Enter module details, credits, and select a grade",
+                          ),
+                        ),
+                      );
                       return;
                     }
 
@@ -129,7 +178,7 @@ class _SemesterPageState extends State<SemesterPage> {
 
                         credits: credits,
 
-                        grade: grade,
+                        grade: grade!,
 
                         isGpa: isGpa,
                       ),
@@ -200,30 +249,48 @@ class _SemesterPageState extends State<SemesterPage> {
 
                     return Column(
                       children: [
-                        Card(
-                          margin: const EdgeInsets.all(16),
-
-                          child: Padding(
-                            padding: const EdgeInsets.all(20),
-
-                            child: Column(
-                              children: [
-                                const Text(
-                                  "Semester GPA",
-                                  style: TextStyle(fontSize: 18),
-                                ),
-
-                                const SizedBox(height: 10),
-
-                                Text(
-                                  calculateGpa().toStringAsFixed(2),
-
-                                  style: const TextStyle(
-                                    fontSize: 35,
-                                    fontWeight: FontWeight.bold,
+                        Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Material(
+                            color: AcadexApp.powderBlue.withValues(alpha: 0.85),
+                            borderRadius: BorderRadius.circular(20),
+                            child: Padding(
+                              padding: const EdgeInsets.all(18),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          "Semester GPA :",
+                                          style: GoogleFonts.poppins(
+                                            color: AcadexApp.midnightNavy,
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          calculateGpa().toStringAsFixed(2),
+                                          style: GoogleFonts.poppins(
+                                            color: AcadexApp.midnightNavy,
+                                            fontSize: 38,
+                                            fontWeight: FontWeight.w700,
+                                            height: 1.1,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                ),
-                              ],
+                                  const Icon(
+                                    Icons.school_rounded,
+                                    color: AcadexApp.midnightNavy,
+                                    size: 44,
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -238,20 +305,41 @@ class _SemesterPageState extends State<SemesterPage> {
                                     final module = modules[index];
 
                                     return Card(
+                                      color: AcadexApp.midnightNavy,
+                                      surfaceTintColor: Colors.transparent,
                                       margin: const EdgeInsets.symmetric(
                                         horizontal: 16,
                                         vertical: 6,
                                       ),
-
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(22),
+                                      ),
                                       child: ListTile(
-                                        title: Text(module.moduleCode),
-
+                                        title: Text(
+                                          module.moduleCode,
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
                                         subtitle: Text(
                                           "${module.moduleName}\n"
-                                          "${module.credits} Credits | ${module.grade}",
+                                          "${module.credits} Credits | Grade ${module.grade}",
+                                          style: const TextStyle(
+                                            color: Colors.white70,
+                                          ),
                                         ),
-
                                         trailing: PopupMenuButton<String>(
+                                          icon: const Icon(
+                                            Icons.more_vert,
+                                            color: Colors.white,
+                                          ),
+                                          color: AcadexApp.midnightNavy,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              16,
+                                            ),
+                                          ),
                                           onSelected: (value) async {
                                             if (value == "delete") {
                                               await module.delete();
@@ -297,42 +385,105 @@ class _SemesterPageState extends State<SemesterPage> {
                                                               TextField(
                                                                 controller:
                                                                     codeController,
-                                                                decoration:
-                                                                    const InputDecoration(
-                                                                      labelText:
-                                                                          "Module Code",
+                                                                style: const TextStyle(
+                                                                  color: AcadexApp
+                                                                      .midnightNavy,
+                                                                ),
+                                                                decoration: const InputDecoration(
+                                                                  hintText:
+                                                                      "Module Code",
+                                                                  hintStyle: TextStyle(
+                                                                    color: Color(
+                                                                      0xFF9AA4B2,
                                                                     ),
+                                                                  ),
+                                                                ),
                                                               ),
-
+                                                              const SizedBox(
+                                                                height: 12,
+                                                              ),
                                                               TextField(
                                                                 controller:
                                                                     nameController,
-                                                                decoration:
-                                                                    const InputDecoration(
-                                                                      labelText:
-                                                                          "Module Name",
+                                                                style: const TextStyle(
+                                                                  color: AcadexApp
+                                                                      .midnightNavy,
+                                                                ),
+                                                                decoration: const InputDecoration(
+                                                                  hintText:
+                                                                      "Module Name",
+                                                                  hintStyle: TextStyle(
+                                                                    color: Color(
+                                                                      0xFF9AA4B2,
                                                                     ),
+                                                                  ),
+                                                                ),
                                                               ),
-
+                                                              const SizedBox(
+                                                                height: 12,
+                                                              ),
                                                               TextField(
                                                                 controller:
                                                                     creditController,
+                                                                style: const TextStyle(
+                                                                  color: AcadexApp
+                                                                      .midnightNavy,
+                                                                ),
                                                                 keyboardType:
                                                                     const TextInputType.numberWithOptions(
                                                                       decimal:
                                                                           true,
                                                                     ),
-                                                                decoration:
-                                                                    const InputDecoration(
-                                                                      labelText:
-                                                                          "Credits",
+                                                                decoration: const InputDecoration(
+                                                                  hintText:
+                                                                      "Credits",
+                                                                  hintStyle: TextStyle(
+                                                                    color: Color(
+                                                                      0xFF9AA4B2,
                                                                     ),
+                                                                  ),
+                                                                ),
                                                               ),
-
+                                                              const SizedBox(
+                                                                height: 12,
+                                                              ),
                                                               DropdownButtonFormField<
                                                                 String
                                                               >(
-                                                                value: grade,
+                                                                initialValue:
+                                                                    grade,
+                                                                isExpanded:
+                                                                    true,
+                                                                dropdownColor:
+                                                                    AcadexApp
+                                                                        .midnightNavy,
+                                                                style: const TextStyle(
+                                                                  color: AcadexApp
+                                                                      .midnightNavy,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .w600,
+                                                                ),
+                                                                selectedItemBuilder: (context) => gradePoints
+                                                                    .keys
+                                                                    .map(
+                                                                      (
+                                                                        value,
+                                                                      ) => Align(
+                                                                        alignment:
+                                                                            Alignment.centerLeft,
+                                                                        child: Text(
+                                                                          value,
+                                                                          style: const TextStyle(
+                                                                            color:
+                                                                                AcadexApp.midnightNavy,
+                                                                            fontWeight:
+                                                                                FontWeight.w600,
+                                                                          ),
+                                                                        ),
+                                                                      ),
+                                                                    )
+                                                                    .toList(),
                                                                 items: gradePoints
                                                                     .keys
                                                                     .map(
@@ -341,33 +492,46 @@ class _SemesterPageState extends State<SemesterPage> {
                                                                       ) => DropdownMenuItem(
                                                                         value:
                                                                             g,
-                                                                        child:
-                                                                            Text(
-                                                                              g,
-                                                                            ),
+                                                                        child: Text(
+                                                                          g,
+                                                                          style: const TextStyle(
+                                                                            color:
+                                                                                Colors.white,
+                                                                          ),
+                                                                        ),
                                                                       ),
                                                                     )
                                                                     .toList(),
                                                                 onChanged: (value) {
-                                                                  setDialogState(
-                                                                    () {
+                                                                  setDialogState(() {
+                                                                    if (value !=
+                                                                        null) {
                                                                       grade =
-                                                                          value!;
-                                                                    },
-                                                                  );
+                                                                          value;
+                                                                    }
+                                                                  });
                                                                 },
                                                                 decoration:
-                                                                    const InputDecoration(
-                                                                      labelText:
-                                                                          "Grade",
-                                                                    ),
+                                                                    const InputDecoration(),
                                                               ),
-
+                                                              const SizedBox(
+                                                                height: 8,
+                                                              ),
                                                               SwitchListTile(
+                                                                contentPadding:
+                                                                    EdgeInsets
+                                                                        .zero,
                                                                 title: const Text(
                                                                   "Include in GPA",
+                                                                  style: TextStyle(
+                                                                    color: Colors
+                                                                        .white,
+                                                                  ),
                                                                 ),
                                                                 value: isGpa,
+                                                                activeThumbColor:
+                                                                    AcadexApp
+                                                                        .powderBlue,
                                                                 onChanged: (value) {
                                                                   setDialogState(
                                                                     () {
@@ -450,11 +614,21 @@ class _SemesterPageState extends State<SemesterPage> {
                                           itemBuilder: (_) => const [
                                             PopupMenuItem(
                                               value: "edit",
-                                              child: Text("Edit"),
+                                              child: Text(
+                                                "Edit",
+                                                style: TextStyle(
+                                                  color: Colors.white,
+                                                ),
+                                              ),
                                             ),
                                             PopupMenuItem(
                                               value: "delete",
-                                              child: Text("Delete"),
+                                              child: Text(
+                                                "Delete",
+                                                style: TextStyle(
+                                                  color: Colors.white,
+                                                ),
+                                              ),
                                             ),
                                           ],
                                         ),

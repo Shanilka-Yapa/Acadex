@@ -8,13 +8,20 @@ class HomeBackButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return IconButton(
-      onPressed: () => navigateToAcadexTab(context, 0),
+      onPressed: () {
+        final navigator = Navigator.of(context);
+        if (navigator.canPop()) {
+          navigator.pop();
+        } else {
+          navigateToAcadexTab(context, 0);
+        }
+      },
       icon: const Icon(
         Icons.arrow_back_rounded,
         color: Color(0xFF001744),
         size: 26,
       ),
-      tooltip: 'Back to Home',
+      tooltip: 'Back',
     );
   }
 }
