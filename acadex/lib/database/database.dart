@@ -32,5 +32,6 @@ class DatabaseService {
     await Hive.openBox<TimetableModule>('timetableModules');
     await Hive.openBox<TimetableSlot>('timetableSlots');
     await Hive.openBox<Exam>('exams');
+    await Hive.openBox<String>('quickNotes');
   }
 }
