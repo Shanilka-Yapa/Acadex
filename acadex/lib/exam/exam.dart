@@ -145,27 +145,13 @@ class _ExamPageState extends State<ExamPage> {
 
                       const SizedBox(height: 12),
 
-                      ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: const Text(
-                          'Date',
-                          style: TextStyle(
-                            color: AcadexApp.midnightNavy,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        subtitle: Text(
-                          selectedDate == null
-                              ? 'Optional'
-                              : formatDate(selectedDate!),
-                          style: const TextStyle(
-                            color: AcadexApp.cardSecondaryTextColor,
-                          ),
-                        ),
-                        trailing: const Icon(
-                          Icons.calendar_today,
-                          color: AcadexApp.midnightNavy,
-                        ),
+                      AcadexDialogPickerField(
+                        label: 'Date',
+                        value: selectedDate == null
+                            ? null
+                            : formatDate(selectedDate!),
+                        hint: 'Optional',
+                        icon: Icons.calendar_today,
                         onTap: () async {
                           final picked = await selectDate(
                             initialDate: selectedDate ?? DateTime.now(),
@@ -180,28 +166,15 @@ class _ExamPageState extends State<ExamPage> {
                           });
                         },
                       ),
+                      const SizedBox(height: 12),
 
-                      ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: const Text(
-                          'Start Time',
-                          style: TextStyle(
-                            color: AcadexApp.midnightNavy,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        subtitle: Text(
-                          startTime == null
-                              ? 'Optional'
-                              : formatTime(startTime!),
-                          style: const TextStyle(
-                            color: AcadexApp.cardSecondaryTextColor,
-                          ),
-                        ),
-                        trailing: const Icon(
-                          Icons.access_time,
-                          color: AcadexApp.midnightNavy,
-                        ),
+                      AcadexDialogPickerField(
+                        label: 'Start Time',
+                        value: startTime == null
+                            ? null
+                            : formatTime(startTime!),
+                        hint: 'Optional',
+                        icon: Icons.access_time,
                         onTap: () async {
                           final picked = await selectTime(
                             initialTime: const TimeOfDay(hour: 8, minute: 0),
@@ -222,26 +195,13 @@ class _ExamPageState extends State<ExamPage> {
                           });
                         },
                       ),
+                      const SizedBox(height: 12),
 
-                      ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: const Text(
-                          'End Time',
-                          style: TextStyle(
-                            color: AcadexApp.midnightNavy,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        subtitle: Text(
-                          endTime == null ? 'Optional' : formatTime(endTime!),
-                          style: const TextStyle(
-                            color: AcadexApp.cardSecondaryTextColor,
-                          ),
-                        ),
-                        trailing: const Icon(
-                          Icons.access_time,
-                          color: AcadexApp.midnightNavy,
-                        ),
+                      AcadexDialogPickerField(
+                        label: 'End Time',
+                        value: endTime == null ? null : formatTime(endTime!),
+                        hint: 'Optional',
+                        icon: Icons.access_time,
                         onTap: () async {
                           final picked = await selectTime(
                             initialTime: const TimeOfDay(hour: 10, minute: 0),
@@ -430,6 +390,10 @@ class _ExamPageState extends State<ExamPage> {
 
         trailing: PopupMenuButton<String>(
           iconColor: AcadexApp.midnightNavy,
+          color: AcadexApp.midnightNavy,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           onSelected: (value) {
             if (value == 'delete') {
               deleteExam(exam);
@@ -438,10 +402,7 @@ class _ExamPageState extends State<ExamPage> {
           itemBuilder: (_) => const [
             PopupMenuItem(
               value: 'delete',
-              child: Text(
-                'Delete',
-                style: TextStyle(color: AcadexApp.midnightNavy),
-              ),
+              child: Text('Delete', style: TextStyle(color: Colors.white)),
             ),
           ],
         ),
