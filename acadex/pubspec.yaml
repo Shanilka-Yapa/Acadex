@@ -29,7 +29,6 @@ environment:
 # versions available, run `flutter pub outdated`.
 dependencies:
   flutter:
-  
     sdk: flutter
 
   # The following adds the Cupertino Icons font to your application.
@@ -37,6 +36,7 @@ dependencies:
   cupertino_icons: ^1.0.8
   hive_ce: ^2.19.3
   hive_ce_flutter: ^2.3.4
+  google_fonts: ^6.2.1
 
 dev_dependencies:
   flutter_test:
@@ -61,8 +61,10 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
   assets:
-      - assets/images/acadex_logo.jpeg
+    - assets/images/
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg

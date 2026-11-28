@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 
 import '../app.dart';
-import '../ui/acadex_visuals.dart';
 import 'exam_model.dart';
 import '../timetable/timetable_model.dart';
+import '../widgets/acadex_bottom_navigation_bar.dart';
+import '../widgets/acadex_dialog.dart';
+import '../widgets/home_back_button.dart';
+import '../widgets/page_background.dart';
 
 class ExamPage extends StatefulWidget {
   const ExamPage({super.key});
@@ -52,7 +55,7 @@ class _ExamPageState extends State<ExamPage> {
   }
 
   Future<TimeOfDay?> selectTime({TimeOfDay? initialTime}) {
-    return showAcadexTimePicker(
+    return showTimePicker(
       context: context,
       initialTime: initialTime ?? const TimeOfDay(hour: 8, minute: 0),
     );
@@ -78,7 +81,7 @@ class _ExamPageState extends State<ExamPage> {
       builder: (_) {
         return StatefulBuilder(
           builder: (context, setDialogState) {
-            return AlertDialog(
+            return AcadexDialog(
               title: const Text('Add Exam'),
 
               content: SizedBox(
@@ -142,27 +145,13 @@ class _ExamPageState extends State<ExamPage> {
 
                       const SizedBox(height: 12),
 
-                      ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: const Text(
-                          'Date',
-                          style: TextStyle(
-                            color: AcadexApp.midnightNavy,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        subtitle: Text(
-                          selectedDate == null
-                              ? 'Optional'
-                              : formatDate(selectedDate!),
-                          style: const TextStyle(
-                            color: AcadexApp.cardSecondaryTextColor,
-                          ),
-                        ),
-                        trailing: const Icon(
-                          Icons.calendar_today,
-                          color: AcadexApp.midnightNavy,
-                        ),
+                      AcadexDialogPickerField(
+                        label: 'Date',
+                        value: selectedDate == null
+                            ? null
+                            : formatDate(selectedDate!),
+                        hint: 'Optional',
+                        icon: Icons.calendar_today,
                         onTap: () async {
                           final picked = await selectDate(
                             initialDate: selectedDate ?? DateTime.now(),
@@ -177,28 +166,15 @@ class _ExamPageState extends State<ExamPage> {
                           });
                         },
                       ),
+                      const SizedBox(height: 12),
 
-                      ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: const Text(
-                          'Start Time',
-                          style: TextStyle(
-                            color: AcadexApp.midnightNavy,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        subtitle: Text(
-                          startTime == null
-                              ? 'Optional'
-                              : formatTime(startTime!),
-                          style: const TextStyle(
-                            color: AcadexApp.cardSecondaryTextColor,
-                          ),
-                        ),
-                        trailing: const Icon(
-                          Icons.access_time,
-                          color: AcadexApp.midnightNavy,
-                        ),
+                      AcadexDialogPickerField(
+                        label: 'Start Time',
+                        value: startTime == null
+                            ? null
+                            : formatTime(startTime!),
+                        hint: 'Optional',
+                        icon: Icons.access_time,
                         onTap: () async {
                           final picked = await selectTime(
                             initialTime: const TimeOfDay(hour: 8, minute: 0),
@@ -219,26 +195,13 @@ class _ExamPageState extends State<ExamPage> {
                           });
                         },
                       ),
+                      const SizedBox(height: 12),
 
-                      ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: const Text(
-                          'End Time',
-                          style: TextStyle(
-                            color: AcadexApp.midnightNavy,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        subtitle: Text(
-                          endTime == null ? 'Optional' : formatTime(endTime!),
-                          style: const TextStyle(
-                            color: AcadexApp.cardSecondaryTextColor,
-                          ),
-                        ),
-                        trailing: const Icon(
-                          Icons.access_time,
-                          color: AcadexApp.midnightNavy,
-                        ),
+                      AcadexDialogPickerField(
+                        label: 'End Time',
+                        value: endTime == null ? null : formatTime(endTime!),
+                        hint: 'Optional',
+                        icon: Icons.access_time,
                         onTap: () async {
                           final picked = await selectTime(
                             initialTime: const TimeOfDay(hour: 10, minute: 0),
@@ -346,19 +309,25 @@ class _ExamPageState extends State<ExamPage> {
 
   Widget examCard(Exam exam) {
     return Card(
+      color: AcadexApp.powderBlue,
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         leading: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            AcadexIconChip(
-              icon: Icons.menu_book_rounded,
+            CircleAvatar(
+              radius: 19,
               backgroundColor: exam.date == null
                   ? AcadexApp.warningColor
-                  : AcadexApp.midnightNavy,
-              size: 38,
-              borderRadius: BorderRadius.circular(12),
+                  : Colors.white,
+              child: Icon(
+                Icons.menu_book_rounded,
+                color: exam.date == null
+                    ? Colors.white
+                    : AcadexApp.midnightNavy,
+                size: 20,
+              ),
             ),
             const SizedBox(width: 4),
             Transform.scale(
@@ -421,6 +390,10 @@ class _ExamPageState extends State<ExamPage> {
 
         trailing: PopupMenuButton<String>(
           iconColor: AcadexApp.midnightNavy,
+          color: AcadexApp.midnightNavy,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           onSelected: (value) {
             if (value == 'delete') {
               deleteExam(exam);
@@ -429,10 +402,7 @@ class _ExamPageState extends State<ExamPage> {
           itemBuilder: (_) => const [
             PopupMenuItem(
               value: 'delete',
-              child: Text(
-                'Delete',
-                style: TextStyle(color: AcadexApp.midnightNavy),
-              ),
+              child: Text('Delete', style: TextStyle(color: Colors.white)),
             ),
           ],
         ),
@@ -463,65 +433,106 @@ class _ExamPageState extends State<ExamPage> {
           ..sort();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Exams')),
-
-      floatingActionButton: AcadexGlassFab(
+      floatingActionButton: FloatingActionButton(
         onPressed: addExam,
         tooltip: 'Add Exam',
+        child: const Icon(Icons.add),
       ),
-
-      body: allExams.isEmpty
-          ? const AcadexEmptyState(
-              icon: Icons.event_busy_rounded,
-              title: 'No exams',
-            )
-          : ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                ...dates.map((date) {
-                  final exams = examsForDate(date);
-
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(top: 16, bottom: 8),
-                        child: Text(
-                          dateHeading(date),
-                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                letterSpacing: 0.8,
-                                color: AcadexApp.primaryTextColor,
-                                fontWeight: FontWeight.w700,
+      bottomNavigationBar: buildInnerPageBottomNavigationBar(context),
+      body: PageBackground(
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: HomeBackButton(),
+              ),
+              Expanded(
+                child: allExams.isEmpty
+                    ? Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.event_busy_rounded,
+                              color: AcadexApp.midnightNavy,
+                              size: 56,
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              'No exams',
+                              style: Theme.of(context).textTheme.titleLarge
+                                  ?.copyWith(
+                                    color: AcadexApp.midnightNavy,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                            ),
+                            const SizedBox(height: 6),
+                            const Text(
+                              'Tap + to add an exam.',
+                              style: TextStyle(
+                                color: AcadexApp.cardSecondaryTextColor,
                               ),
+                            ),
+                          ],
                         ),
+                      )
+                    : ListView(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                        children: [
+                          ...dates.map((date) {
+                            final exams = examsForDate(date);
+
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                    top: 16,
+                                    bottom: 8,
+                                  ),
+                                  child: Text(
+                                    dateHeading(date),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleLarge
+                                        ?.copyWith(
+                                          letterSpacing: 0.8,
+                                          color: AcadexApp.primaryTextColor,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                  ),
+                                ),
+                                const Divider(
+                                  color: AcadexApp.darkSurfaceDivider,
+                                ),
+                                ...exams.map(examCard),
+                              ],
+                            );
+                          }),
+                          if (undatedExams.isNotEmpty) ...[
+                            const Padding(
+                              padding: EdgeInsets.only(top: 16, bottom: 8),
+                              child: Text(
+                                'No Date',
+                                style: TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.bold,
+                                  color: AcadexApp.primaryTextColor,
+                                ),
+                              ),
+                            ),
+                            const Divider(color: AcadexApp.darkSurfaceDivider),
+                            ...undatedExams.map(undatedExamCard),
+                          ],
+                        ],
                       ),
-
-                      const Divider(color: AcadexApp.darkSurfaceDivider),
-
-                      ...exams.map(examCard),
-                    ],
-                  );
-                }),
-
-                if (undatedExams.isNotEmpty) ...[
-                  const Padding(
-                    padding: EdgeInsets.only(top: 16, bottom: 8),
-                    child: Text(
-                      'No Date',
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: AcadexApp.primaryTextColor,
-                      ),
-                    ),
-                  ),
-
-                  const Divider(color: AcadexApp.darkSurfaceDivider),
-
-                  ...undatedExams.map(undatedExamCard),
-                ],
-              ],
-            ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

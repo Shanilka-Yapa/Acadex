@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 
 import '../app.dart';
-import '../ui/acadex_visuals.dart';
 import 'assignment_model.dart';
 import '../timetable/timetable_model.dart';
+import '../widgets/acadex_bottom_navigation_bar.dart';
+import '../widgets/acadex_dialog.dart';
+import '../widgets/home_back_button.dart';
+import '../widgets/page_background.dart';
 
 class AssignmentPage extends StatefulWidget {
   const AssignmentPage({super.key});
@@ -60,7 +63,7 @@ class _AssignmentPageState extends State<AssignmentPage> {
   }
 
   Future<TimeOfDay?> selectTime({TimeOfDay? initialTime}) async {
-    return showAcadexTimePicker(
+    return showTimePicker(
       context: context,
       initialTime: initialTime ?? const TimeOfDay(hour: 8, minute: 0),
     );
@@ -94,7 +97,7 @@ class _AssignmentPageState extends State<AssignmentPage> {
       builder: (_) {
         return StatefulBuilder(
           builder: (context, setDialogState) {
-            return AlertDialog(
+            return AcadexDialog(
               title: const Text('Add Assignment'),
 
               content: SizedBox(
@@ -168,25 +171,11 @@ class _AssignmentPageState extends State<AssignmentPage> {
 
                       const SizedBox(height: 12),
 
-                      ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: const Text(
-                          'Date',
-                          style: TextStyle(
-                            color: AcadexApp.midnightNavy,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        subtitle: Text(
-                          formatDate(selectedDate),
-                          style: const TextStyle(
-                            color: AcadexApp.cardSecondaryTextColor,
-                          ),
-                        ),
-                        trailing: const Icon(
-                          Icons.calendar_today,
-                          color: AcadexApp.midnightNavy,
-                        ),
+                      AcadexDialogPickerField(
+                        label: 'Date',
+                        value: formatDate(selectedDate),
+                        hint: 'Select date',
+                        icon: Icons.calendar_today,
                         onTap: () async {
                           final picked = await selectDate(
                             initialDate: selectedDate,
@@ -253,33 +242,13 @@ class _AssignmentPageState extends State<AssignmentPage> {
                       const SizedBox(height: 12),
 
                       if (assignmentType == 'Take Home')
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: const Text(
-                            'Deadline',
-                            style: TextStyle(
-                              color: AcadexApp.midnightNavy,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          subtitle: deadline == null
-                              ? const Text(
-                                  'Select deadline',
-                                  style: TextStyle(
-                                    color: AcadexApp.cardMutedTextColor,
-                                  ),
-                                )
-                              : Text(
-                                  '${formatDate(deadline!)} '
-                                  '${formatTime(deadline!)}',
-                                  style: const TextStyle(
-                                    color: AcadexApp.cardSecondaryTextColor,
-                                  ),
-                                ),
-                          trailing: const Icon(
-                            Icons.event,
-                            color: AcadexApp.midnightNavy,
-                          ),
+                        AcadexDialogPickerField(
+                          label: 'Deadline',
+                          value: deadline == null
+                              ? null
+                              : '${formatDate(deadline!)} ${formatTime(deadline!)}',
+                          hint: 'Select deadline',
+                          icon: Icons.event,
                           onTap: () async {
                             final pickedDate = await selectDate(
                               initialDate: deadline ?? selectedDate,
@@ -308,32 +277,13 @@ class _AssignmentPageState extends State<AssignmentPage> {
                         ),
 
                       if (assignmentType != 'Take Home')
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: const Text(
-                            'Start Time',
-                            style: TextStyle(
-                              color: AcadexApp.midnightNavy,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          subtitle: startTime == null
-                              ? const Text(
-                                  'Select start time',
-                                  style: TextStyle(
-                                    color: AcadexApp.cardMutedTextColor,
-                                  ),
-                                )
-                              : Text(
-                                  formatTime(startTime!),
-                                  style: const TextStyle(
-                                    color: AcadexApp.cardSecondaryTextColor,
-                                  ),
-                                ),
-                          trailing: const Icon(
-                            Icons.access_time,
-                            color: AcadexApp.midnightNavy,
-                          ),
+                        AcadexDialogPickerField(
+                          label: 'Start Time',
+                          value: startTime == null
+                              ? null
+                              : formatTime(startTime!),
+                          hint: 'Select start time',
+                          icon: Icons.access_time,
                           onTap: () async {
                             final picked = await selectTime(
                               initialTime: startTime == null
@@ -490,7 +440,7 @@ class _AssignmentPageState extends State<AssignmentPage> {
       builder: (_) {
         return StatefulBuilder(
           builder: (context, setDialogState) {
-            return AlertDialog(
+            return AcadexDialog(
               title: const Text('Edit Assignment'),
 
               content: SizedBox(
@@ -517,25 +467,11 @@ class _AssignmentPageState extends State<AssignmentPage> {
 
                       const SizedBox(height: 12),
 
-                      ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: const Text(
-                          'Date',
-                          style: TextStyle(
-                            color: AcadexApp.midnightNavy,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        subtitle: Text(
-                          formatDate(selectedDate),
-                          style: const TextStyle(
-                            color: AcadexApp.cardSecondaryTextColor,
-                          ),
-                        ),
-                        trailing: const Icon(
-                          Icons.calendar_today,
-                          color: AcadexApp.midnightNavy,
-                        ),
+                      AcadexDialogPickerField(
+                        label: 'Date',
+                        value: formatDate(selectedDate),
+                        hint: 'Select date',
+                        icon: Icons.calendar_today,
                         onTap: () async {
                           final picked = await selectDate(
                             initialDate: selectedDate,
@@ -600,33 +536,13 @@ class _AssignmentPageState extends State<AssignmentPage> {
                       const SizedBox(height: 12),
 
                       if (assignmentType == 'Take Home')
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: const Text(
-                            'Deadline',
-                            style: TextStyle(
-                              color: AcadexApp.midnightNavy,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          subtitle: deadline == null
-                              ? const Text(
-                                  'Select deadline',
-                                  style: TextStyle(
-                                    color: AcadexApp.cardMutedTextColor,
-                                  ),
-                                )
-                              : Text(
-                                  '${formatDate(deadline!)} '
-                                  '${formatTime(deadline!)}',
-                                  style: const TextStyle(
-                                    color: AcadexApp.cardSecondaryTextColor,
-                                  ),
-                                ),
-                          trailing: const Icon(
-                            Icons.event,
-                            color: AcadexApp.midnightNavy,
-                          ),
+                        AcadexDialogPickerField(
+                          label: 'Deadline',
+                          value: deadline == null
+                              ? null
+                              : '${formatDate(deadline!)} ${formatTime(deadline!)}',
+                          hint: 'Select deadline',
+                          icon: Icons.event,
                           onTap: () async {
                             final pickedDate = await selectDate(
                               initialDate: deadline ?? selectedDate,
@@ -659,32 +575,13 @@ class _AssignmentPageState extends State<AssignmentPage> {
                         ),
 
                       if (assignmentType != 'Take Home')
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: const Text(
-                            'Start Time',
-                            style: TextStyle(
-                              color: AcadexApp.midnightNavy,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          subtitle: startTime == null
-                              ? const Text(
-                                  'Select start time',
-                                  style: TextStyle(
-                                    color: AcadexApp.cardMutedTextColor,
-                                  ),
-                                )
-                              : Text(
-                                  formatTime(startTime!),
-                                  style: const TextStyle(
-                                    color: AcadexApp.cardSecondaryTextColor,
-                                  ),
-                                ),
-                          trailing: const Icon(
-                            Icons.access_time,
-                            color: AcadexApp.midnightNavy,
-                          ),
+                        AcadexDialogPickerField(
+                          label: 'Start Time',
+                          value: startTime == null
+                              ? null
+                              : formatTime(startTime!),
+                          hint: 'Select start time',
+                          icon: Icons.access_time,
                           onTap: () async {
                             final picked = await selectTime(
                               initialTime: startTime == null
@@ -842,21 +739,23 @@ class _AssignmentPageState extends State<AssignmentPage> {
     final eventTime = assignment.startTime ?? assignment.deadline;
 
     return Card(
+      color: AcadexApp.powderBlue,
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         leading: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            AcadexIconChip(
-              icon: assignment.assignmentType == 'Take Home'
-                  ? Icons.event_note_rounded
-                  : Icons.quiz_rounded,
-              backgroundColor: assignment.assignmentType == 'Take Home'
-                  ? AcadexApp.secondaryPurple
-                  : AcadexApp.accentCyan,
-              size: 38,
-              borderRadius: BorderRadius.circular(12),
+            CircleAvatar(
+              radius: 19,
+              backgroundColor: Colors.white,
+              child: Icon(
+                assignment.assignmentType == 'Take Home'
+                    ? Icons.event_note_rounded
+                    : Icons.quiz_rounded,
+                color: AcadexApp.midnightNavy,
+                size: 20,
+              ),
             ),
             const SizedBox(width: 4),
             Transform.scale(
@@ -923,6 +822,10 @@ class _AssignmentPageState extends State<AssignmentPage> {
 
         trailing: PopupMenuButton<String>(
           iconColor: AcadexApp.midnightNavy,
+          color: AcadexApp.midnightNavy,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           onSelected: (value) {
             if (value == 'edit') {
               editAssignment(assignment);
@@ -935,11 +838,17 @@ class _AssignmentPageState extends State<AssignmentPage> {
           itemBuilder: (_) => const [
             PopupMenuItem(
               value: 'edit',
-              child: Text('Edit', style: TextStyle(color: AcadexApp.midnightNavy)),
+              child: Text(
+                'Edit',
+                style: TextStyle(color: Colors.white),
+              ),
             ),
             PopupMenuItem(
               value: 'delete',
-              child: Text('Delete', style: TextStyle(color: AcadexApp.midnightNavy)),
+              child: Text(
+                'Delete',
+                style: TextStyle(color: Colors.white),
+              ),
             ),
           ],
         ),
@@ -947,7 +856,7 @@ class _AssignmentPageState extends State<AssignmentPage> {
         onTap: () {
           showDialog(
             context: context,
-            builder: (_) => AlertDialog(
+            builder: (_) => AcadexDialog(
               title: Text(
                 assignment.title,
                 style: const TextStyle(
@@ -1042,10 +951,10 @@ class _AssignmentPageState extends State<AssignmentPage> {
           child: Text(
             dateHeading(date),
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  letterSpacing: 0.8,
-                  color: AcadexApp.primaryTextColor,
-                  fontWeight: FontWeight.w700,
-                ),
+              letterSpacing: 0.8,
+              color: AcadexApp.primaryTextColor,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
 
@@ -1074,25 +983,63 @@ class _AssignmentPageState extends State<AssignmentPage> {
           ..sort();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Assignments')),
-
-      floatingActionButton: AcadexGlassFab(
+      floatingActionButton: FloatingActionButton(
         onPressed: addAssignment,
         tooltip: 'Add Assignment',
+        child: const Icon(Icons.add),
       ),
-
-      body: assignments.isEmpty
-          ? const AcadexEmptyState(
-              icon: Icons.assignment_outlined,
-              title: 'No assignments',
-            )
-          : ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: dates.length,
-              itemBuilder: (context, index) {
-                return dateSection(dates[index]);
-              },
-            ),
+      bottomNavigationBar: buildInnerPageBottomNavigationBar(context),
+      body: PageBackground(
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: HomeBackButton(),
+              ),
+              Expanded(
+                child: assignments.isEmpty
+                    ? Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.assignment_outlined,
+                              color: AcadexApp.midnightNavy,
+                              size: 56,
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              'No assignments',
+                              style: Theme.of(context).textTheme.titleLarge
+                                  ?.copyWith(
+                                    color: AcadexApp.midnightNavy,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                            ),
+                            const SizedBox(height: 6),
+                            const Text(
+                              'Tap + to add an assignment.',
+                              style: TextStyle(
+                                color: AcadexApp.cardSecondaryTextColor,
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    : ListView.builder(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                        itemCount: dates.length,
+                        itemBuilder: (context, index) {
+                          return dateSection(dates[index]);
+                        },
+                      ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

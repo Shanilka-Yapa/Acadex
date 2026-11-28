@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 
 import '../app.dart';
-import '../ui/acadex_visuals.dart';
 import 'lecture_model.dart';
 import 'attendance_module_model.dart';
+import '../widgets/acadex_bottom_navigation_bar.dart';
+import '../widgets/acadex_dialog.dart';
+import '../widgets/home_back_button.dart';
+import '../widgets/page_background.dart';
 
 class ModulePage extends StatefulWidget {
   final AttendanceModule module;
@@ -28,7 +32,7 @@ class _ModulePageState extends State<ModulePage> {
       builder: (context) {
         return StatefulBuilder(
           builder: (context, setDialogState) {
-            return AlertDialog(
+            return AcadexDialog(
               title: const Text("Add Lecture"),
 
               content: SingleChildScrollView(
@@ -80,9 +84,9 @@ class _ModulePageState extends State<ModulePage> {
                         color: AcadexApp.midnightNavy,
                       ),
                       onTap: () async {
-                        final time = await showAcadexTimePicker(
+                        final time = await showTimePicker(
                           context: context,
-                          initialTime: startTime ?? TimeOfDay.now(),
+                          initialTime: TimeOfDay.now(),
                         );
 
                         if (time != null) {
@@ -106,9 +110,9 @@ class _ModulePageState extends State<ModulePage> {
                         color: AcadexApp.midnightNavy,
                       ),
                       onTap: () async {
-                        final time = await showAcadexTimePicker(
+                        final time = await showTimePicker(
                           context: context,
-                          initialTime: endTime ?? TimeOfDay.now(),
+                          initialTime: TimeOfDay.now(),
                         );
 
                         if (time != null) {
@@ -122,12 +126,10 @@ class _ModulePageState extends State<ModulePage> {
                     SwitchListTile(
                       title: const Text(
                         "Attended",
-                        style: TextStyle(
-                          color: AcadexApp.midnightNavy,
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: TextStyle(color: Colors.white),
                       ),
                       value: attended,
+                      activeThumbColor: AcadexApp.powderBlue,
                       onChanged: (value) {
                         setDialogState(() {
                           attended = value;
@@ -151,6 +153,11 @@ class _ModulePageState extends State<ModulePage> {
                     if (selectedDate == null ||
                         startTime == null ||
                         endTime == null) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text("Select a date and both times"),
+                        ),
+                      );
                       return;
                     }
 
@@ -198,182 +205,208 @@ class _ModulePageState extends State<ModulePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(widget.module.moduleCode)),
-      floatingActionButton: AcadexGlassFab(
+      floatingActionButton: FloatingActionButton(
         onPressed: addLecture,
-        tooltip: 'Add Lecture',
+        child: const Icon(Icons.add),
       ),
-      body: ValueListenableBuilder(
-        valueListenable: Hive.box<Lecture>('lectures').listenable(),
-        builder: (context, box, _) {
-          final lectures = box.values
-              .where((lecture) => lecture.moduleKey == widget.moduleKey)
-              .toList();
-
-          double totalHours = 0;
-          double presentHours = 0;
-
-          for (final lecture in lectures) {
-            totalHours += lecture.durationHours;
-
-            if (lecture.attended) {
-              presentHours += lecture.durationHours;
-            }
-          }
-
-          final absentHours = totalHours - presentHours;
-
-          final attendance = totalHours == 0
-              ? 0
-              : (presentHours / totalHours) * 100;
-
-          return Column(
+      bottomNavigationBar: buildInnerPageBottomNavigationBar(context),
+      body: PageBackground(
+        child: SafeArea(
+          bottom: false,
+          child: Column(
             children: [
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(18),
-                    child: Row(
-                      children: [
-                        AcadexIconChip(
-                          icon: Icons.event_available_rounded,
-                          backgroundColor: attendance >= 75
-                              ? AcadexApp.successColor
-                              : AcadexApp.errorColor,
-                          size: 56,
-                          borderRadius: BorderRadius.circular(18),
-                        ),
-
-                        const SizedBox(width: 16),
-
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                "${attendance.toStringAsFixed(2)}%",
-                                style: const TextStyle(
-                                  color: AcadexApp.midnightNavy,
-                                  fontSize: 32,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: -0.9,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                "Present Hours : ${presentHours.toStringAsFixed(1)}",
-                                style: const TextStyle(
-                                  color: AcadexApp.cardSecondaryTextColor,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                "Absent Hours : ${absentHours.toStringAsFixed(1)}",
-                                style: const TextStyle(
-                                  color: AcadexApp.cardSecondaryTextColor,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                "Total Hours : ${totalHours.toStringAsFixed(1)}",
-                                style: const TextStyle(
-                                  color: AcadexApp.cardSecondaryTextColor,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: HomeBackButton(),
               ),
-
               Expanded(
-                child: lectures.isEmpty
-                    ? const AcadexEmptyState(
-                        icon: Icons.schedule_rounded,
-                        title: "No lectures added",
-                      )
-                    : ListView.builder(
-                        itemCount: lectures.length,
-                        itemBuilder: (context, index) {
-                          final lecture = lectures[index];
+                child: ValueListenableBuilder(
+                  valueListenable: Hive.box<Lecture>('lectures').listenable(),
+                  builder: (context, box, _) {
+                    final lectures = box.values
+                        .where(
+                          (lecture) => lecture.moduleKey == widget.moduleKey,
+                        )
+                        .toList();
 
-                          return Card(
-                            margin: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 6,
-                            ),
-                            child: ListTile(
-                              leading: AcadexIconChip(
-                                icon: lecture.attended
-                                    ? Icons.check_rounded
-                                    : Icons.close_rounded,
-                                backgroundColor: lecture.attended
-                                    ? AcadexApp.successColor
-                                    : AcadexApp.errorColor,
-                                size: 42,
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                              title: Text(
-                                lecture.date.toString().split(" ")[0],
-                                style: const TextStyle(
-                                  color: AcadexApp.midnightNavy,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 15,
-                                ),
-                              ),
-                              subtitle: Text(
-                                "${lecture.startTime.hour.toString().padLeft(2, '0')}:${lecture.startTime.minute.toString().padLeft(2, '0')} - "
-                                "${lecture.endTime.hour.toString().padLeft(2, '0')}:${lecture.endTime.minute.toString().padLeft(2, '0')}",
-                                style: const TextStyle(
-                                  color: AcadexApp.cardSecondaryTextColor,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                              trailing: PopupMenuButton(
-                                iconColor: AcadexApp.midnightNavy,
-                                itemBuilder: (context) => [
-                                  const PopupMenuItem(
-                                    value: "edit",
-                                    child: Text("Edit"),
+                    double totalHours = 0;
+                    double presentHours = 0;
+
+                    for (final lecture in lectures) {
+                      totalHours += lecture.durationHours;
+
+                      if (lecture.attended) {
+                        presentHours += lecture.durationHours;
+                      }
+                    }
+
+                    final absentHours = totalHours - presentHours;
+
+                    final attendance = totalHours == 0
+                        ? 0
+                        : (presentHours / totalHours) * 100;
+
+                    return Column(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Material(
+                            color: AcadexApp.powderBlue.withValues(alpha: 0.85),
+                            borderRadius: BorderRadius.circular(20),
+                            child: Padding(
+                              padding: const EdgeInsets.all(18),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          "Attendance :",
+                                          style: GoogleFonts.poppins(
+                                            color: AcadexApp.midnightNavy,
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                        Text(
+                                          "${attendance.toStringAsFixed(2)}%",
+                                          style: GoogleFonts.poppins(
+                                            color: AcadexApp.midnightNavy,
+                                            fontSize: 34,
+                                            fontWeight: FontWeight.w700,
+                                            height: 1.15,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 8),
+                                        Text(
+                                          "Present Hours : ${presentHours.toStringAsFixed(1)}",
+                                          style: GoogleFonts.poppins(
+                                            color: AcadexApp.midnightNavy,
+                                            fontSize: 13,
+                                          ),
+                                        ),
+                                        Text(
+                                          "Absent Hours : ${absentHours.toStringAsFixed(1)}",
+                                          style: GoogleFonts.poppins(
+                                            color: AcadexApp.midnightNavy,
+                                            fontSize: 13,
+                                          ),
+                                        ),
+                                        Text(
+                                          "Total Hours : ${totalHours.toStringAsFixed(1)}",
+                                          style: GoogleFonts.poppins(
+                                            color: AcadexApp.midnightNavy,
+                                            fontSize: 13,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
-
-                                  const PopupMenuItem(
-                                    value: "delete",
-                                    child: Text("Delete"),
+                                  const Icon(
+                                    Icons.fact_check_rounded,
+                                    color: AcadexApp.midnightNavy,
+                                    size: 44,
                                   ),
                                 ],
-
-                                onSelected: (value) async {
-                                  if (value == "delete") {
-                                    await lecture.delete();
-                                  }
-
-                                  if (value == "edit") {
-                                    lecture.attended = !lecture.attended;
-
-                                    await lecture.save();
-                                  }
-                                },
                               ),
                             ),
-                          );
-                        },
-                      ),
+                          ),
+                        ),
+
+                        Expanded(
+                          child: lectures.isEmpty
+                              ? const Center(child: Text("No lectures added"))
+                              : ListView.builder(
+                                  itemCount: lectures.length,
+                                  itemBuilder: (context, index) {
+                                    final lecture = lectures[index];
+
+                                    return Card(
+                                      color: AcadexApp.midnightNavy,
+                                      surfaceTintColor: Colors.transparent,
+                                      margin: const EdgeInsets.symmetric(
+                                        horizontal: 16,
+                                        vertical: 6,
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(22),
+                                      ),
+                                      child: ListTile(
+                                        title: Text(
+                                          lecture.date.toString().split(" ")[0],
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                        subtitle: Text(
+                                          "${lecture.startTime.hour.toString().padLeft(2, '0')}:${lecture.startTime.minute.toString().padLeft(2, '0')} - "
+                                          "${lecture.endTime.hour.toString().padLeft(2, '0')}:${lecture.endTime.minute.toString().padLeft(2, '0')}",
+                                          style: const TextStyle(
+                                            color: Colors.white70,
+                                          ),
+                                        ),
+                                        trailing: PopupMenuButton(
+                                          icon: const Icon(
+                                            Icons.more_vert,
+                                            color: Colors.white,
+                                          ),
+                                          color: AcadexApp.midnightNavy,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              16,
+                                            ),
+                                          ),
+                                          itemBuilder: (context) => [
+                                            const PopupMenuItem(
+                                              value: "edit",
+                                              child: Text(
+                                                "Edit",
+                                                style: TextStyle(
+                                                  color: Colors.white,
+                                                ),
+                                              ),
+                                            ),
+
+                                            const PopupMenuItem(
+                                              value: "delete",
+                                              child: Text(
+                                                "Delete",
+                                                style: TextStyle(
+                                                  color: Colors.white,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+
+                                          onSelected: (value) async {
+                                            if (value == "delete") {
+                                              await lecture.delete();
+                                            }
+
+                                            if (value == "edit") {
+                                              lecture.attended =
+                                                  !lecture.attended;
+
+                                              await lecture.save();
+                                            }
+                                          },
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
               ),
             ],
-          );
-        },
+          ),
+        ),
       ),
     );
   }

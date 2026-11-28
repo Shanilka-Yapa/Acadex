@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 
 import '../app.dart';
-import '../ui/acadex_visuals.dart';
 import 'semester_model.dart';
 import 'gpa_module_model.dart';
 import 'grade_points.dart';
 import 'semester_page.dart';
+import '../widgets/acadex_bottom_navigation_bar.dart';
+import '../widgets/acadex_dialog.dart';
+import '../widgets/home_back_button.dart';
+import '../widgets/page_background.dart';
 
 class GpaPage extends StatefulWidget {
   const GpaPage({super.key});
@@ -22,29 +26,25 @@ class _GpaPageState extends State<GpaPage> {
 
     showDialog(
       context: context,
-      builder: (_) => AlertDialog(
+      builder: (_) => AcadexDialog(
         title: const Text("Add Semester"),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: semesterController,
-                keyboardType: TextInputType.number,
-                style: const TextStyle(color: AcadexApp.midnightNavy),
-                decoration: const InputDecoration(labelText: "Semester Number"),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: semesterController,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: "Semester Number"),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: weightController,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
               ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: weightController,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                style: const TextStyle(color: AcadexApp.midnightNavy),
-                decoration: const InputDecoration(labelText: "Weight"),
-              ),
-            ],
-          ),
+              decoration: const InputDecoration(labelText: "Weight"),
+            ),
+          ],
         ),
         actions: [
           TextButton(
@@ -83,277 +83,287 @@ class _GpaPageState extends State<GpaPage> {
     double overallDen = 0;
 
     return Scaffold(
-      appBar: AppBar(title: const Text("GPA")),
-
-      floatingActionButton: AcadexGlassFab(
+      floatingActionButton: FloatingActionButton(
         onPressed: addSemester,
-        tooltip: 'Add Semester',
+        child: const Icon(Icons.add),
       ),
+      bottomNavigationBar: buildInnerPageBottomNavigationBar(context),
+      body: PageBackground(
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: HomeBackButton(),
+              ),
+              Expanded(
+                child: ValueListenableBuilder(
+                  valueListenable: semesterBox.listenable(),
+                  builder: (context, _, __) {
+                    return ListView(
+                      padding: const EdgeInsets.all(16),
+                      children: [
+                        // Overall GPA Card
+                        Material(
+                          color: AcadexApp.powderBlue.withValues(alpha: 0.85),
+                          borderRadius: BorderRadius.circular(20),
+                          child: Padding(
+                            padding: const EdgeInsets.all(18),
+                            child: Builder(
+                              builder: (_) {
+                                overallNum = 0;
+                                overallDen = 0;
 
-      body: ValueListenableBuilder(
-        valueListenable: semesterBox.listenable(),
-        builder: (context, _, __) {
-          return ValueListenableBuilder(
-            valueListenable: moduleBox.listenable(),
-            builder: (context, _, __) {
-              return ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  // Overall GPA Card
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(22),
-                      child: Builder(
-                        builder: (_) {
-                          overallNum = 0;
-                          overallDen = 0;
+                                for (int i = 0; i < semesterBox.length; i++) {
+                                  final semester = semesterBox.getAt(i)!;
+                                  final semesterKey = semesterBox.keyAt(i);
 
-                          for (int i = 0; i < semesterBox.length; i++) {
-                            final semester = semesterBox.getAt(i)!;
-                            final semesterKey = semesterBox.keyAt(i);
+                                  final modules = moduleBox.values.where(
+                                    (m) =>
+                                        m.semesterKey == semesterKey && m.isGpa,
+                                  );
 
-                            final modules = moduleBox.values.where(
-                              (m) => m.semesterKey == semesterKey && m.isGpa,
-                            );
+                                  for (final module in modules) {
+                                    overallNum +=
+                                        semester.weight *
+                                        module.credits *
+                                        gradePoints[module.grade]!;
 
-                            for (final module in modules) {
-                              overallNum +=
-                                  semester.weight *
-                                  module.credits *
-                                  gradePoints[module.grade]!;
+                                    overallDen +=
+                                        semester.weight * module.credits;
+                                  }
+                                }
 
-                              overallDen += semester.weight * module.credits;
-                            }
+                                final cgpa = overallDen == 0
+                                    ? 0
+                                    : overallNum / overallDen;
+
+                                return Row(
+                                  children: [
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            'Overall GPA :',
+                                            style: GoogleFonts.poppins(
+                                              color: AcadexApp.midnightNavy,
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            cgpa.toStringAsFixed(2),
+                                            style: GoogleFonts.poppins(
+                                              color: AcadexApp.midnightNavy,
+                                              fontSize: 38,
+                                              fontWeight: FontWeight.w700,
+                                              height: 1.1,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    const Icon(
+                                      Icons.school_rounded,
+                                      color: AcadexApp.midnightNavy,
+                                      size: 44,
+                                    ),
+                                  ],
+                                );
+                              },
+                            ),
+                          ),
+                        ),
+
+                        const SizedBox(height: 16),
+
+                        ...List.generate(semesterBox.length, (index) {
+                          final semester = semesterBox.getAt(index)!;
+                          final semesterKey = semesterBox.keyAt(index);
+
+                          double num = 0;
+                          double den = 0;
+
+                          final modules = moduleBox.values.where(
+                            (m) => m.semesterKey == semesterKey && m.isGpa,
+                          );
+
+                          for (final module in modules) {
+                            num +=
+                                semester.weight *
+                                module.credits *
+                                gradePoints[module.grade]!;
+
+                            den += semester.weight * module.credits;
                           }
 
-                          final cgpa = overallDen == 0
-                              ? 0
-                              : overallNum / overallDen;
+                          final gpa = den == 0 ? 0 : num / den;
 
-                          return Row(
-                            children: [
-                              AcadexIconChip(
-                                icon: Icons.analytics_rounded,
-                                backgroundColor: AcadexApp.accentCyan,
-                                size: 56,
-                                borderRadius: BorderRadius.circular(18),
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: Material(
+                              color: AcadexApp.powderBlue.withValues(
+                                alpha: 0.85,
                               ),
-                              const SizedBox(width: 16),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Text(
-                                      "Overall GPA",
-                                      style: TextStyle(
-                                        letterSpacing: 1.1,
-                                        color: AcadexApp.cardSecondaryTextColor,
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Text(
-                                      cgpa.toStringAsFixed(2),
-                                      style: const TextStyle(
-                                        color: AcadexApp.midnightNavy,
-                                        fontSize: 34,
-                                        fontWeight: FontWeight.w800,
-                                        letterSpacing: -0.5,
-                                      ),
-                                    ),
-                                  ],
+                              borderRadius: BorderRadius.circular(20),
+                              child: ListTile(
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(20),
                                 ),
-                              ),
-                            ],
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 16),
-
-                  ...List.generate(semesterBox.length, (index) {
-                    final semester = semesterBox.getAt(index)!;
-                    final semesterKey = semesterBox.keyAt(index);
-
-                    double num = 0;
-                    double den = 0;
-
-                    final modules = moduleBox.values.where(
-                      (m) => m.semesterKey == semesterKey && m.isGpa,
-                    );
-
-                    for (final module in modules) {
-                      num +=
-                          semester.weight *
-                          module.credits *
-                          gradePoints[module.grade]!;
-
-                      den += semester.weight * module.credits;
-                    }
-
-                    final gpa = den == 0 ? 0 : num / den;
-
-                    return Card(
-                      margin: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 6,
-                      ),
-                      child: ListTile(
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 8,
-                        ),
-                        leading: AcadexIconChip(
-                          icon: Icons.school_rounded,
-                          backgroundColor: AcadexApp.primaryBlue,
-                          size: 44,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        title: Text(
-                          "Semester ${semester.semesterNo}",
-                          style: const TextStyle(
-                            color: AcadexApp.cardPrimaryTextColor,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 16,
-                          ),
-                        ),
-                        subtitle: Padding(
-                          padding: const EdgeInsets.only(top: 4),
-                          child: Text(
-                            "Weight: ${semester.weight}  •  GPA: ${gpa.toStringAsFixed(2)}",
-                            style: const TextStyle(
-                              color: AcadexApp.cardSecondaryTextColor,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                        trailing: PopupMenuButton(
-                          iconColor: AcadexApp.midnightNavy,
-                          itemBuilder: (_) => const [
-                            PopupMenuItem(
-                              value: "edit",
-                              child: Text(
-                                "Edit",
-                                style: TextStyle(color: AcadexApp.midnightNavy),
-                              ),
-                            ),
-                            PopupMenuItem(
-                              value: "delete",
-                              child: Text(
-                                "Delete",
-                                style: TextStyle(color: AcadexApp.midnightNavy),
-                              ),
-                            ),
-                          ],
-                          onSelected: (value) async {
-                            if (value == "edit") {
-                              final semesterController = TextEditingController(
-                                text: semester.semesterNo.toString(),
-                              );
-
-                              final weightController = TextEditingController(
-                                text: semester.weight.toString(),
-                              );
-
-                              showDialog(
-                                context: context,
-                                builder: (_) => AlertDialog(
-                                  title: const Text("Edit Semester"),
-                                  content: SingleChildScrollView(
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        TextField(
-                                          controller: semesterController,
-                                          keyboardType: TextInputType.number,
-                                          style: const TextStyle(
-                                            color: AcadexApp.midnightNavy,
-                                          ),
-                                          decoration: const InputDecoration(
-                                            labelText: "Semester Number",
-                                          ),
-                                        ),
-                                        const SizedBox(height: 16),
-                                        TextField(
-                                          controller: weightController,
-                                          keyboardType:
-                                              const TextInputType.numberWithOptions(
-                                                decimal: true,
-                                              ),
-                                          style: const TextStyle(
-                                            color: AcadexApp.midnightNavy,
-                                          ),
-                                          decoration: const InputDecoration(
-                                            labelText: "Weight",
-                                          ),
-                                        ),
-                                      ],
-                                    ),
+                                title: Text(
+                                  "Semester ${semester.semesterNo}",
+                                  style: GoogleFonts.poppins(
+                                    color: AcadexApp.midnightNavy,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
                                   ),
-                                  actions: [
-                                    TextButton(
-                                      onPressed: () => Navigator.pop(context),
-                                      child: const Text("Cancel"),
+                                ),
+                                subtitle: Text(
+                                  "Weight: ${semester.weight}\nGPA: ${gpa.toStringAsFixed(2)}",
+                                  style: GoogleFonts.poppins(
+                                    color: AcadexApp.midnightNavy,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                                trailing: PopupMenuButton(
+                                  icon: const Icon(
+                                    Icons.more_vert,
+                                    color: AcadexApp.midnightNavy,
+                                  ),
+                                  color: AcadexApp.midnightNavy,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(16),
+                                  ),
+                                  itemBuilder: (_) => const [
+                                    PopupMenuItem(
+                                      value: "edit",
+                                      child: Text(
+                                        "Edit",
+                                        style: TextStyle(color: Colors.white),
+                                      ),
                                     ),
-                                    ElevatedButton(
-                                      onPressed: () async {
-                                        semester.semesterNo = int.parse(
-                                          semesterController.text,
-                                        );
-
-                                        semester.weight = double.parse(
-                                          weightController.text,
-                                        );
-
-                                        await semester.save();
-
-                                        if (!mounted) return;
-
-                                        Navigator.pop(context);
-                                      },
-                                      child: const Text("Save"),
+                                    PopupMenuItem(
+                                      value: "delete",
+                                      child: Text(
+                                        "Delete",
+                                        style: TextStyle(color: Colors.white),
+                                      ),
                                     ),
                                   ],
+                                  onSelected: (value) async {
+                                    if (value == "edit") {
+                                      final semesterController =
+                                          TextEditingController(
+                                            text: semester.semesterNo
+                                                .toString(),
+                                          );
+
+                                      final weightController =
+                                          TextEditingController(
+                                            text: semester.weight.toString(),
+                                          );
+
+                                      showDialog(
+                                        context: context,
+                                        builder: (_) => AcadexDialog(
+                                          title: const Text("Edit Semester"),
+                                          content: Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              TextField(
+                                                controller: semesterController,
+                                                keyboardType:
+                                                    TextInputType.number,
+                                                decoration:
+                                                    const InputDecoration(
+                                                      labelText:
+                                                          "Semester Number",
+                                                    ),
+                                              ),
+                                              TextField(
+                                                controller: weightController,
+                                                keyboardType:
+                                                    const TextInputType.numberWithOptions(
+                                                      decimal: true,
+                                                    ),
+                                                decoration:
+                                                    const InputDecoration(
+                                                      labelText: "Weight",
+                                                    ),
+                                              ),
+                                            ],
+                                          ),
+                                          actions: [
+                                            ElevatedButton(
+                                              onPressed: () async {
+                                                semester.semesterNo = int.parse(
+                                                  semesterController.text,
+                                                );
+
+                                                semester.weight = double.parse(
+                                                  weightController.text,
+                                                );
+
+                                                await semester.save();
+
+                                                if (!mounted) return;
+
+                                                Navigator.pop(context);
+
+                                                setState(() {});
+                                              },
+                                              child: const Text("Save"),
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                    }
+
+                                    if (value == "delete") {
+                                      final modules = Hive.box<GpaModule>(
+                                        'gpaModules',
+                                      );
+
+                                      for (final module in modules.values) {
+                                        if (module.semesterKey == semesterKey) {
+                                          await module.delete();
+                                        }
+                                      }
+
+                                      await semester.delete();
+
+                                      setState(() {});
+                                    }
+                                  },
                                 ),
-                              );
-                            }
-
-                            if (value == "delete") {
-                              final related = moduleBox.values
-                                  .where((m) => m.semesterKey == semesterKey)
-                                  .toList();
-
-                              for (final m in related) {
-                                await m.delete();
-                              }
-
-                              await semester.delete();
-                            }
-                          },
-                        ),
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => SemesterPage(
-                                semester: semester,
-                                semesterKey: semesterKey as int,
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => SemesterPage(
+                                        semester: semester,
+                                        semesterKey: semesterKey as int,
+                                      ),
+                                    ),
+                                  );
+                                },
                               ),
                             ),
                           );
-                        },
-                      ),
+                        }),
+                      ],
                     );
-                  }),
-                ],
-              );
-            },
-          );
-        },
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

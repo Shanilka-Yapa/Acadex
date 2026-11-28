@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
-
 import '../app.dart';
-import '../ui/acadex_visuals.dart';
+import '../widgets/acadex_bottom_navigation_bar.dart';
+import '../widgets/acadex_dialog.dart';
+import '../widgets/home_back_button.dart';
+import '../widgets/page_background.dart';
+
 import 'timetable_model.dart';
 
 class TimetablePage extends StatefulWidget {
@@ -47,10 +50,15 @@ class _TimetablePageState extends State<TimetablePage> {
     'Sunday',
   ];
 
-  final moduleColors = const [
-    AcadexApp.powderBlue,
-    AcadexApp.sunflowerYellow,
-    AcadexApp.midnightNavy,
+  final moduleColors = [
+    Colors.blue,
+    Colors.green,
+    Colors.orange,
+    Colors.purple,
+    Colors.red,
+    Colors.teal,
+    Colors.indigo,
+    Colors.pink,
   ];
 
   String formatTime(DateTime time) {
@@ -64,18 +72,28 @@ class _TimetablePageState extends State<TimetablePage> {
 
     showDialog(
       context: context,
-      builder: (_) => AlertDialog(
+      builder: (_) => AcadexDialog(
         title: const Text('Select Semester'),
         content: TextField(
           controller: controller,
           keyboardType: TextInputType.number,
           style: const TextStyle(color: AcadexApp.midnightNavy),
-          decoration: const InputDecoration(labelText: 'Semester Number'),
+          cursorColor: const Color(0xFFC2DEFE),
+          decoration: const InputDecoration(
+            hintText: 'Semester number',
+            hintStyle: TextStyle(
+              color: Color(0xFF9AA4B2),
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(color: Color(0xFFC2DEFE)),
+            ),
           ),
           ElevatedButton(
             onPressed: () {
@@ -90,7 +108,17 @@ class _TimetablePageState extends State<TimetablePage> {
 
               Navigator.pop(context);
             },
-            child: const Text('Continue'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFC2DEFE),
+              foregroundColor: const Color(0xFF001744),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+            child: const Text(
+              'Continue',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
@@ -112,7 +140,7 @@ class _TimetablePageState extends State<TimetablePage> {
 
     showDialog(
       context: context,
-      builder: (_) => AlertDialog(
+      builder: (_) => AcadexDialog(
         title: Text('Add Module - Semester $selectedSemester'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -120,13 +148,25 @@ class _TimetablePageState extends State<TimetablePage> {
             TextField(
               controller: codeController,
               style: const TextStyle(color: AcadexApp.midnightNavy),
-              decoration: const InputDecoration(labelText: 'Module Code'),
+              decoration: const InputDecoration(
+                hintText: 'Module Code',
+                hintStyle: TextStyle(
+                  color: Color(0xFF5B7FA3),
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: nameController,
               style: const TextStyle(color: AcadexApp.midnightNavy),
-              decoration: const InputDecoration(labelText: 'Module Name'),
+              decoration: const InputDecoration(
+                hintText: 'Module Name',
+                hintStyle: TextStyle(
+                  color: Color(0xFF5B7FA3),
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
           ],
         ),
@@ -170,7 +210,7 @@ class _TimetablePageState extends State<TimetablePage> {
 
     showDialog(
       context: context,
-      builder: (_) => AlertDialog(
+      builder: (_) => AcadexDialog(
         title: const Text('Edit Module'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -178,13 +218,25 @@ class _TimetablePageState extends State<TimetablePage> {
             TextField(
               controller: codeController,
               style: const TextStyle(color: AcadexApp.midnightNavy),
-              decoration: const InputDecoration(labelText: 'Module Code'),
+              decoration: const InputDecoration(
+                hintText: 'Module Code',
+                hintStyle: TextStyle(
+                  color: Color(0xFF5B7FA3),
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: nameController,
               style: const TextStyle(color: AcadexApp.midnightNavy),
-              decoration: const InputDecoration(labelText: 'Module Name'),
+              decoration: const InputDecoration(
+                hintText: 'Module Name',
+                hintStyle: TextStyle(
+                  color: Color(0xFF5B7FA3),
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
           ],
         ),
@@ -236,7 +288,7 @@ class _TimetablePageState extends State<TimetablePage> {
   }
 
   Future<TimeOfDay?> pickTime(TimeOfDay initialTime) {
-    return showAcadexTimePicker(context: context, initialTime: initialTime);
+    return showTimePicker(context: context, initialTime: initialTime);
   }
 
   DateTime timeToDateTime(TimeOfDay time) {
@@ -303,9 +355,9 @@ class _TimetablePageState extends State<TimetablePage> {
       return;
     }
 
-    TimetableModule selectedModule = modules.first;
+    TimetableModule? selectedModule;
 
-    String selectedDayName = days[selectedDay];
+    String? selectedDayName;
 
     TimeOfDay startTime = const TimeOfDay(hour: 8, minute: 0);
 
@@ -316,7 +368,7 @@ class _TimetablePageState extends State<TimetablePage> {
       builder: (_) {
         return StatefulBuilder(
           builder: (context, setDialogState) {
-            return AlertDialog(
+            return AcadexDialog(
               title: const Text('Add Class'),
 
               content: SingleChildScrollView(
@@ -326,24 +378,48 @@ class _TimetablePageState extends State<TimetablePage> {
                     DropdownButtonFormField<TimetableModule>(
                       initialValue: selectedModule,
                       isExpanded: true,
+                      dropdownColor: AcadexApp.midnightNavy,
+                      menuMaxHeight: 260,
+                      iconEnabledColor: AcadexApp.midnightNavy,
+                      hint: const Text(
+                        'Module',
+                        style: TextStyle(
+                          color: Color(0xFF9AA4B2),
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                       style: const TextStyle(
                         color: AcadexApp.midnightNavy,
-                        fontSize: 14,
+                        fontSize: 16,
                         fontWeight: FontWeight.w600,
                       ),
-                      dropdownColor: AcadexApp.inputBackgroundColor,
-                      iconEnabledColor: AcadexApp.midnightNavy,
-                      decoration: const InputDecoration(labelText: 'Module'),
+                      selectedItemBuilder: (context) {
+                        return modules.map((module) {
+                          return Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              '${module.code} - ${module.name}',
+                              style: const TextStyle(
+                                color: AcadexApp.midnightNavy,
+                                fontWeight: FontWeight.w600,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          );
+                        }).toList();
+                      },
+                      decoration: const InputDecoration(),
                       items: modules.map((module) {
                         return DropdownMenuItem(
                           value: module,
                           child: Text(
                             '${module.code} - ${module.name}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              color: AcadexApp.midnightNavy,
+                              color: Colors.white,
+                              fontWeight: FontWeight.w600,
                             ),
+                            overflow: TextOverflow.ellipsis,
                           ),
                         );
                       }).toList(),
@@ -360,21 +436,47 @@ class _TimetablePageState extends State<TimetablePage> {
 
                     DropdownButtonFormField<String>(
                       initialValue: selectedDayName,
+                      isExpanded: true,
+                      dropdownColor: AcadexApp.midnightNavy,
+                      menuMaxHeight: 260,
+                      iconEnabledColor: AcadexApp.midnightNavy,
+                      hint: const Text(
+                        'Day',
+                        style: TextStyle(
+                          color: Color(0xFF9AA4B2),
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                       style: const TextStyle(
                         color: AcadexApp.midnightNavy,
-                        fontSize: 14,
+                        fontSize: 16,
                         fontWeight: FontWeight.w600,
                       ),
-                      dropdownColor: AcadexApp.inputBackgroundColor,
-                      iconEnabledColor: AcadexApp.midnightNavy,
-                      decoration: const InputDecoration(labelText: 'Day'),
+                      selectedItemBuilder: (context) {
+                        return days.map((day) {
+                          return Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              day,
+                              style: const TextStyle(
+                                color: AcadexApp.midnightNavy,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          );
+                        }).toList();
+                      },
+                      decoration: const InputDecoration(),
                       items: days.map((day) {
                         return DropdownMenuItem(
                           value: day,
                           child: Text(
                             day,
                             style: const TextStyle(
-                              color: AcadexApp.midnightNavy,
+                              color: Colors.white,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         );
@@ -391,23 +493,9 @@ class _TimetablePageState extends State<TimetablePage> {
                     const SizedBox(height: 12),
 
                     ListTile(
-                      title: const Text(
-                        'Start Time',
-                        style: TextStyle(
-                          color: AcadexApp.midnightNavy,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: Text(
-                        startTime.format(context),
-                        style: const TextStyle(
-                          color: AcadexApp.cardSecondaryTextColor,
-                        ),
-                      ),
-                      trailing: const Icon(
-                        Icons.access_time,
-                        color: AcadexApp.midnightNavy,
-                      ),
+                      title: const Text('Start Time'),
+                      subtitle: Text(startTime.format(context)),
+                      trailing: const Icon(Icons.access_time),
                       onTap: () async {
                         final picked = await pickTime(startTime);
 
@@ -420,23 +508,9 @@ class _TimetablePageState extends State<TimetablePage> {
                     ),
 
                     ListTile(
-                      title: const Text(
-                        'End Time',
-                        style: TextStyle(
-                          color: AcadexApp.midnightNavy,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: Text(
-                        endTime.format(context),
-                        style: const TextStyle(
-                          color: AcadexApp.cardSecondaryTextColor,
-                        ),
-                      ),
-                      trailing: const Icon(
-                        Icons.access_time,
-                        color: AcadexApp.midnightNavy,
-                      ),
+                      title: const Text('End Time'),
+                      subtitle: Text(endTime.format(context)),
+                      trailing: const Icon(Icons.access_time),
                       onTap: () async {
                         final picked = await pickTime(endTime);
 
@@ -459,6 +533,17 @@ class _TimetablePageState extends State<TimetablePage> {
 
                 ElevatedButton(
                   onPressed: () async {
+                    if (selectedModule == null || selectedDayName == null) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Select a module and day'),
+                        ),
+                      );
+                      return;
+                    }
+
+                    final module = selectedModule!;
+                    final day = selectedDayName!;
                     final start = timeToDateTime(startTime);
 
                     final end = timeToDateTime(endTime);
@@ -473,8 +558,8 @@ class _TimetablePageState extends State<TimetablePage> {
                     }
 
                     if (hasConflict(
-                      moduleKey: selectedModule.key as int,
-                      day: selectedDayName,
+                      moduleKey: module.key as int,
+                      day: day,
                       start: start,
                       end: end,
                     )) {
@@ -490,8 +575,8 @@ class _TimetablePageState extends State<TimetablePage> {
 
                     await slotBox.add(
                       TimetableSlot(
-                        moduleKey: selectedModule.key as int,
-                        day: selectedDayName,
+                        moduleKey: module.key as int,
+                        day: day,
                         startTime: start,
                         endTime: end,
                       ),
@@ -502,7 +587,7 @@ class _TimetablePageState extends State<TimetablePage> {
                     Navigator.pop(context);
 
                     setState(() {
-                      selectedDay = days.indexOf(selectedDayName);
+                      selectedDay = days.indexOf(day);
                     });
                   },
                   child: const Text('Add'),
@@ -538,7 +623,7 @@ class _TimetablePageState extends State<TimetablePage> {
       builder: (_) {
         return StatefulBuilder(
           builder: (context, setDialogState) {
-            return AlertDialog(
+            return AcadexDialog(
               title: const Text('Edit Class'),
 
               content: SingleChildScrollView(
@@ -548,24 +633,25 @@ class _TimetablePageState extends State<TimetablePage> {
                     DropdownButtonFormField<TimetableModule>(
                       initialValue: selectedModule,
                       isExpanded: true,
+                      dropdownColor: AcadexApp.midnightNavy,
+                      menuMaxHeight: 260,
+                      iconEnabledColor: AcadexApp.midnightNavy,
                       style: const TextStyle(
                         color: AcadexApp.midnightNavy,
-                        fontSize: 14,
+                        fontSize: 16,
                         fontWeight: FontWeight.w600,
                       ),
-                      dropdownColor: AcadexApp.inputBackgroundColor,
-                      iconEnabledColor: AcadexApp.midnightNavy,
-                      decoration: const InputDecoration(labelText: 'Module'),
+                      decoration: const InputDecoration(),
                       items: modules.map((module) {
                         return DropdownMenuItem(
                           value: module,
                           child: Text(
                             '${module.code} - ${module.name}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              color: AcadexApp.midnightNavy,
+                              color: Colors.white,
+                              fontWeight: FontWeight.w600,
                             ),
+                            overflow: TextOverflow.ellipsis,
                           ),
                         );
                       }).toList(),
@@ -582,21 +668,24 @@ class _TimetablePageState extends State<TimetablePage> {
 
                     DropdownButtonFormField<String>(
                       initialValue: selectedDayName,
+                      isExpanded: true,
+                      dropdownColor: AcadexApp.midnightNavy,
+                      menuMaxHeight: 260,
+                      iconEnabledColor: AcadexApp.midnightNavy,
                       style: const TextStyle(
                         color: AcadexApp.midnightNavy,
-                        fontSize: 14,
+                        fontSize: 16,
                         fontWeight: FontWeight.w600,
                       ),
-                      dropdownColor: AcadexApp.inputBackgroundColor,
-                      iconEnabledColor: AcadexApp.midnightNavy,
-                      decoration: const InputDecoration(labelText: 'Day'),
+                      decoration: const InputDecoration(),
                       items: days.map((day) {
                         return DropdownMenuItem(
                           value: day,
                           child: Text(
                             day,
                             style: const TextStyle(
-                              color: AcadexApp.midnightNavy,
+                              color: Colors.white,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         );
@@ -611,23 +700,8 @@ class _TimetablePageState extends State<TimetablePage> {
                     ),
 
                     ListTile(
-                      title: const Text(
-                        'Start Time',
-                        style: TextStyle(
-                          color: AcadexApp.midnightNavy,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: Text(
-                        startTime.format(context),
-                        style: const TextStyle(
-                          color: AcadexApp.cardSecondaryTextColor,
-                        ),
-                      ),
-                      trailing: const Icon(
-                        Icons.access_time,
-                        color: AcadexApp.midnightNavy,
-                      ),
+                      title: const Text('Start Time'),
+                      subtitle: Text(startTime.format(context)),
                       onTap: () async {
                         final picked = await pickTime(startTime);
 
@@ -640,23 +714,8 @@ class _TimetablePageState extends State<TimetablePage> {
                     ),
 
                     ListTile(
-                      title: const Text(
-                        'End Time',
-                        style: TextStyle(
-                          color: AcadexApp.midnightNavy,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: Text(
-                        endTime.format(context),
-                        style: const TextStyle(
-                          color: AcadexApp.cardSecondaryTextColor,
-                        ),
-                      ),
-                      trailing: const Icon(
-                        Icons.access_time,
-                        color: AcadexApp.midnightNavy,
-                      ),
+                      title: const Text('End Time'),
+                      subtitle: Text(endTime.format(context)),
                       onTap: () async {
                         final picked = await pickTime(endTime);
 
@@ -735,53 +794,67 @@ class _TimetablePageState extends State<TimetablePage> {
   }
 
   Widget moduleCard(TimetableModule module) {
-    return Card(
+    return Container(
       margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+      decoration: BoxDecoration(
+        color: AcadexApp.midnightNavy,
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x1A001744),
+            blurRadius: 8,
+            offset: Offset(0, 3),
+          ),
+        ],
+      ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Row(
           children: [
-            AcadexIconChip(
-              icon: Icons.book_rounded,
-              backgroundColor: Color(module.colorValue),
-              size: 38,
-              borderRadius: BorderRadius.circular(12),
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: Color(module.colorValue),
+                shape: BoxShape.circle,
+              ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     module.code,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      color: AcadexApp.cardPrimaryTextColor,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 15,
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 4),
                   Text(
                     module.name,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      color: AcadexApp.cardSecondaryTextColor,
+                      color: Colors.white,
+                      fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      fontSize: 12,
                     ),
                   ),
                 ],
               ),
             ),
             PopupMenuButton<String>(
-              iconColor: AcadexApp.midnightNavy,
-              iconSize: 20,
-              splashRadius: 0.1,
-              padding: EdgeInsets.zero,
+              icon: const Icon(Icons.more_vert, color: Colors.white),
+              color: AcadexApp.midnightNavy,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
               onSelected: (value) {
                 if (value == 'edit') {
                   editModule(module);
@@ -794,11 +867,11 @@ class _TimetablePageState extends State<TimetablePage> {
               itemBuilder: (_) => const [
                 PopupMenuItem(
                   value: 'edit',
-                  child: Text('Edit', style: TextStyle(color: AcadexApp.midnightNavy, fontWeight: FontWeight.w600)),
+                  child: Text('Edit', style: TextStyle(color: Colors.white)),
                 ),
                 PopupMenuItem(
                   value: 'delete',
-                  child: Text('Delete', style: TextStyle(color: AcadexApp.midnightNavy, fontWeight: FontWeight.w600)),
+                  child: Text('Delete', style: TextStyle(color: Colors.white)),
                 ),
               ],
             ),
@@ -810,50 +883,32 @@ class _TimetablePageState extends State<TimetablePage> {
 
   Widget slotCard(TimetableSlot slot, TimetableModule module) {
     return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      color: AcadexApp.midnightNavy,
+      surfaceTintColor: Colors.transparent,
+      margin: const EdgeInsets.only(bottom: 10),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
       child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        leading: AcadexIconChip(
-          icon: Icons.schedule_rounded,
-          backgroundColor: Color(module.colorValue),
-          size: 42,
-          borderRadius: BorderRadius.circular(14),
-        ),
+        leading: CircleAvatar(backgroundColor: Color(module.colorValue)),
         title: Text(
           module.code,
           style: const TextStyle(
-            color: AcadexApp.cardPrimaryTextColor,
-            fontWeight: FontWeight.w700,
-            fontSize: 16,
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
           ),
         ),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: 2),
-            Text(
-              module.name,
-              style: const TextStyle(
-                color: AcadexApp.cardSecondaryTextColor,
-                fontWeight: FontWeight.w600,
-                fontSize: 13,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              '${formatTime(slot.startTime)} - ${formatTime(slot.endTime)}',
-              style: const TextStyle(
-                color: AcadexApp.midnightNavy,
-                fontWeight: FontWeight.w700,
-                fontSize: 13,
-              ),
-            ),
-          ],
+        subtitle: Text(
+          '${module.name}\n'
+          '${formatTime(slot.startTime)} - '
+          '${formatTime(slot.endTime)}',
+          style: const TextStyle(color: Colors.white70),
         ),
         isThreeLine: true,
         trailing: PopupMenuButton<String>(
-          iconColor: AcadexApp.midnightNavy,
-          splashRadius: 0.1,
+          icon: const Icon(Icons.more_vert, color: Colors.white),
+          color: AcadexApp.midnightNavy,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           onSelected: (value) {
             if (value == 'edit') {
               editSlot(slot);
@@ -866,11 +921,11 @@ class _TimetablePageState extends State<TimetablePage> {
           itemBuilder: (_) => const [
             PopupMenuItem(
               value: 'edit',
-              child: Text('Edit', style: TextStyle(color: AcadexApp.midnightNavy, fontWeight: FontWeight.w600)),
+              child: Text('Edit', style: TextStyle(color: Colors.white)),
             ),
             PopupMenuItem(
               value: 'delete',
-              child: Text('Delete', style: TextStyle(color: AcadexApp.midnightNavy, fontWeight: FontWeight.w600)),
+              child: Text('Delete', style: TextStyle(color: Colors.white)),
             ),
           ],
         ),
@@ -905,132 +960,216 @@ class _TimetablePageState extends State<TimetablePage> {
           ..sort((a, b) => a.startTime.compareTo(b.startTime));
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Timetable'),
-        actions: [
-          IconButton(onPressed: selectSemester, icon: const Icon(Icons.school)),
-        ],
-      ),
-
       floatingActionButton: selectedSemester == null
           ? null
-          : AcadexGlassFab(onPressed: addSlot, tooltip: 'Add Time Slot'),
+          : FloatingActionButton(
+              onPressed: addSlot,
+              child: const Icon(Icons.add),
+            ),
 
-      body: selectedSemester == null
-          ? AcadexEmptyState(
-              icon: Icons.school_rounded,
-              title: 'Select Semester',
-              action: ElevatedButton.icon(
-                onPressed: selectSemester,
-                icon: const Icon(Icons.school_rounded),
-                label: const Text('Select Semester'),
+      bottomNavigationBar: buildInnerPageBottomNavigationBar(context),
+      body: PageBackground(
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: HomeBackButton(),
               ),
-            )
-          : ValueListenableBuilder(
-              valueListenable: moduleBox.listenable(),
-              builder: (context, _, __) {
-                return Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                      child: AcadexSectionHeader(
-                        title: 'Semester $selectedSemester',
-                        action: AcadexGlassButton(
-                          onPressed: addModule,
-                          icon: Icons.add,
-                          label: 'Module',
+              Expanded(
+                child: selectedSemester == null
+                    ? Center(
+                        child: ElevatedButton.icon(
+                          onPressed: selectSemester,
+                          icon: const Icon(
+                            Icons.school_rounded,
+                            color: Colors.white,
+                            size: 22,
+                          ),
+                          label: const Text(
+                            'Select Semester',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF001744),
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 28,
+                              vertical: 16,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            elevation: 3,
+                          ),
                         ),
-                      ),
-                    ),
-
-                    if (modules.isNotEmpty)
-                      SizedBox(
-                        height: 72,
-                        child: ListView.builder(
-                          scrollDirection: Axis.horizontal,
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          itemCount: modules.length,
-                          itemBuilder: (context, index) {
-                            return SizedBox(
-                              width: 200,
-                              child: moduleCard(modules[index]),
-                            );
-                          },
-                        ),
-                      ),
-
-                    const SizedBox(height: 8),
-
-                    SizedBox(
-                      height: 52,
-                      child: ListView.builder(
-                        scrollDirection: Axis.horizontal,
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        itemCount: days.length,
-                        itemBuilder: (context, index) {
-                          final isSelected = selectedDay == index;
-                          return Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 4),
-                            child: ChoiceChip(
-                              label: Text(
-                                days[index],
-                                style: TextStyle(
-                                  color: isSelected
-                                      ? AcadexApp.midnightNavy
-                                      : AcadexApp.powderBlue,
-                                  fontWeight: isSelected
-                                      ? FontWeight.w700
-                                      : FontWeight.w600,
+                      )
+                    : ValueListenableBuilder(
+                        valueListenable: moduleBox.listenable(),
+                        builder: (context, _, __) {
+                          return Column(
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  16,
+                                  16,
+                                  16,
+                                  8,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        'Semester $selectedSemester',
+                                        style: const TextStyle(
+                                          color: AcadexApp.midnightNavy,
+                                          fontSize: 30,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                    ),
+                                    IconButton(
+                                      onPressed: selectSemester,
+                                      tooltip: 'Select Semester',
+                                      icon: const Icon(
+                                        Icons.school_rounded,
+                                        color: AcadexApp.midnightNavy,
+                                      ),
+                                    ),
+                                    OutlinedButton.icon(
+                                      onPressed: addModule,
+                                      icon: const Icon(
+                                        Icons.add,
+                                        color: AcadexApp.midnightNavy,
+                                      ),
+                                      label: const Text(
+                                        'Module',
+                                        style: TextStyle(
+                                          color: AcadexApp.midnightNavy,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                      style: OutlinedButton.styleFrom(
+                                        side: const BorderSide(
+                                          color: AcadexApp.midnightNavy,
+                                          width: 2,
+                                        ),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            20,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                              selected: isSelected,
-                              selectedColor: AcadexApp.sunflowerYellow,
-                              backgroundColor: const Color(0xFF0F263E),
-                              side: BorderSide(
-                                color: isSelected
-                                    ? AcadexApp.sunflowerYellow
-                                    : const Color(0x4DB0D4E8),
-                                width: 1,
+
+                              if (modules.isNotEmpty)
+                                SizedBox(
+                                  height: 116,
+                                  child: ListView.builder(
+                                    scrollDirection: Axis.horizontal,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                    ),
+                                    itemCount: modules.length,
+                                    itemBuilder: (context, index) {
+                                      return SizedBox(
+                                        width: 280,
+                                        child: moduleCard(modules[index]),
+                                      );
+                                    },
+                                  ),
+                                ),
+
+                              const SizedBox(height: 8),
+
+                              SizedBox(
+                                height: 52,
+                                child: ListView.builder(
+                                  scrollDirection: Axis.horizontal,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                  ),
+                                  itemCount: days.length,
+                                  itemBuilder: (context, index) {
+                                    return Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 4,
+                                      ),
+                                      child: ChoiceChip(
+                                        label: Text(
+                                          days[index],
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                        selected: selectedDay == index,
+                                        backgroundColor: AcadexApp.midnightNavy,
+                                        selectedColor: AcadexApp.midnightNavy,
+                                        side: const BorderSide(
+                                          color: AcadexApp.midnightNavy,
+                                        ),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            18,
+                                          ),
+                                        ),
+                                        onSelected: (_) {
+                                          setState(() {
+                                            selectedDay = index;
+                                          });
+                                        },
+                                      ),
+                                    );
+                                  },
+                                ),
                               ),
-                              onSelected: (_) {
-                                setState(() {
-                                  selectedDay = index;
-                                });
-                              },
-                            ),
+
+                              const Divider(),
+
+                              Expanded(
+                                child: slots.isEmpty
+                                    ? Center(
+                                        child: Text(
+                                          'No classes on '
+                                          '$selectedDayName',
+                                        ),
+                                      )
+                                    : ListView.builder(
+                                        padding: const EdgeInsets.all(16),
+                                        itemCount: slots.length,
+                                        itemBuilder: (context, index) {
+                                          final slot = slots[index];
+
+                                          final module = moduleBox.get(
+                                            slot.moduleKey,
+                                          );
+
+                                          if (module == null) {
+                                            return const SizedBox();
+                                          }
+
+                                          return slotCard(slot, module);
+                                        },
+                                      ),
+                              ),
+                            ],
                           );
                         },
                       ),
-                    ),
-
-                    const Divider(color: AcadexApp.darkSurfaceDivider),
-
-                    Expanded(
-                      child: slots.isEmpty
-                          ? AcadexEmptyState(
-                              icon: Icons.event_busy_rounded,
-                              title: 'No classes on $selectedDayName',
-                            )
-                          : ListView.builder(
-                              padding: const EdgeInsets.all(16),
-                              itemCount: slots.length,
-                              itemBuilder: (context, index) {
-                                final slot = slots[index];
-
-                                final module = moduleBox.get(slot.moduleKey);
-
-                                if (module == null) {
-                                  return const SizedBox();
-                                }
-
-                                return slotCard(slot, module);
-                              },
-                            ),
-                    ),
-                  ],
-                );
-              },
-            ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
