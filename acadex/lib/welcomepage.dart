@@ -32,7 +32,7 @@ class WelcomePage extends StatelessWidget {
               height: double.infinity,
               decoration: const BoxDecoration(
                 image: DecorationImage(
-                  image: AssetImage('assets/images/welcomebg.png'),
+                  image: AssetImage('assets/Images/welcomebg.png'),
                   fit: BoxFit.cover,
                 ),
               ),

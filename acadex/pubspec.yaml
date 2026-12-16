@@ -50,6 +50,7 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   build_runner: ^2.15.1
   hive_ce_generator: ^1.11.1
+  flutter_launcher_icons: ^0.14.4
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -63,7 +64,24 @@ flutter:
   uses-material-design: true
 
   assets:
-    - assets/images/
+    - assets/Images/
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: assets/Images/applogo.jpeg
+  web:
+    generate: true
+    image_path: assets/Images/applogo.jpeg
+    background_color: "#FFFFFF"
+    theme_color: "#001744"
+  windows:
+    generate: true
+    image_path: assets/Images/applogo.jpeg
+    icon_size: 256
+  macos:
+    generate: true
+    image_path: assets/Images/applogo.jpeg
 
   # To add assets to your application, add an assets section, like this:
   # assets:

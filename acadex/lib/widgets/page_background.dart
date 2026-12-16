@@ -14,7 +14,7 @@ class PageBackground extends StatelessWidget {
         Opacity(
           opacity: 0.5,
           child: Image.asset(
-            'assets/images/background.png',
+            'assets/Images/background.png',
             fit: BoxFit.cover,
             width: double.infinity,
             height: double.infinity,
