@@ -2,8 +2,12 @@
 
 :root {
   font-family: Inter, system-ui, sans-serif;
-  color: #ffffff;
-  background-color: #0f172a;
+  color: #17243b;
+  background: #f5f7fb;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
